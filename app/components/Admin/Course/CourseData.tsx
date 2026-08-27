@@ -111,15 +111,15 @@ const CourseData: FC<Props> = ({
         />
       </div>
       
-      <div className="w-full flex justify-between items-center">
+      <div className="w-full flex justify-between items-center font-sans">
         <div
-          className="w-full md:w-[180px] h-[40px] bg-[#37a39a] text-center text-white rounded mt-8 cursor-pointer flex items-center justify-center"
+          className="w-full md:w-[180px] h-[45px] bg-white border border-gray-300 text-center text-black rounded-xl mt-8 cursor-pointer flex items-center justify-center font-bold hover:bg-gray-100 transition-all"
           onClick={prevButton}
         >
           Previous
         </div>
         <div
-          className="w-full md:w-[180px] h-[40px] bg-[#37a39a] text-center text-white rounded mt-8 cursor-pointer flex items-center justify-center"
+          className="w-full md:w-[180px] h-[45px] bg-[#8f9785] hover:bg-[#7a8271] text-center text-white font-bold rounded-xl mt-8 cursor-pointer flex items-center justify-center transition-all"
           onClick={handleOptions}
         >
           Next

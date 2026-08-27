@@ -10,7 +10,7 @@ import {
   AiFillGithub,
 } from "react-icons/ai";
 import { FcGoogle } from "react-icons/fc";
-import { styles } from "@/app/styless/style";
+
 import { useRegisterMutation } from "@/redux/features/auth/authApi";
 import toast from "react-hot-toast";
 
@@ -65,12 +65,14 @@ const SignUp: FC<Props> = ({ setRoute }) => {
   const { touched, errors, values, handleChange, handleBlur, handleSubmit } = formik;
 
   return (
-    <div className="w-full">
-      <h1 className={styles.title}>Join With <span className="bg-gradient-to-r from-purple-500 to-blue-500 bg-clip-text text-transparent pl-1">LearnNexus</span></h1>
-      <form onSubmit={handleSubmit} className="space-y-5">
+    <div className="w-full font-sans">
+      <h1 className="text-xl max-[360px]:text-lg sm:text-[25px] text-black font-[700] font-sans text-center py-1 sm:py-2">
+        Join With <span className="text-[#8f9785] font-bold pl-1 font-sans">LearnNexus</span>
+      </h1>
+      <form onSubmit={handleSubmit} className="space-y-2.5 sm:space-y-4">
         {/* ✅ Name Input */}
         <div className="flex flex-col">
-          <label htmlFor="name" className={styles.label}>
+          <label htmlFor="name" className="text-xs sm:text-[16px] font-sans text-black font-semibold mb-0.5 sm:mb-1">
             Enter your name
           </label>
           <input
@@ -83,15 +85,15 @@ const SignUp: FC<Props> = ({ setRoute }) => {
             onChange={handleChange}
             onBlur={handleBlur}
             placeholder="Enter your name"
-            className={`border-2 px-3 py-2 rounded-md text-white bg-transparent
-              ${errors.name && touched.name ? "border-red-500" : "border-gray-300 focus:border-blue-500"}`}
+            className={`border px-3 py-1.5 sm:py-2.5 rounded-xl text-xs sm:text-base text-black bg-white font-sans outline-none transition-all
+              ${errors.name && touched.name ? "border-red-500" : "border-gray-300 focus:border-[#8f9785]"}`}
           />
-          {errors.name && touched.name && <span className="text-red-500 text-sm mt-1">{errors.name}</span>}
+          {errors.name && touched.name && <span className="text-red-500 text-xs sm:text-sm mt-0.5">{errors.name}</span>}
         </div>
 
         {/* ✅ Email Input */}
         <div className="flex flex-col">
-          <label htmlFor="email" className={styles.label}>
+          <label htmlFor="email" className="text-xs sm:text-[16px] font-sans text-black font-semibold mb-0.5 sm:mb-1">
             Enter your email
           </label>
           <input
@@ -104,15 +106,15 @@ const SignUp: FC<Props> = ({ setRoute }) => {
             onChange={handleChange}
             onBlur={handleBlur}
             placeholder="Enter your email"
-            className={`border-2 px-3 py-2 rounded-md text-white bg-transparent
-              ${errors.email && touched.email ? "border-red-500" : "border-gray-300 focus:border-blue-500"}`}
+            className={`border px-3 py-1.5 sm:py-2.5 rounded-xl text-xs sm:text-base text-black bg-white font-sans outline-none transition-all
+              ${errors.email && touched.email ? "border-red-500" : "border-gray-300 focus:border-[#8f9785]"}`}
           />
-          {errors.email && touched.email && <span className="text-red-500 text-sm mt-1">{errors.email}</span>}
+          {errors.email && touched.email && <span className="text-red-500 text-xs sm:text-sm mt-0.5">{errors.email}</span>}
         </div>
 
         {/* ✅ Password Input */}
         <div className="flex flex-col relative">
-          <label htmlFor="password" className={styles.label}>
+          <label htmlFor="password" className="text-xs sm:text-[16px] font-sans text-black font-semibold mb-0.5 sm:mb-1">
             Enter your password
           </label>
           <div className="relative">
@@ -126,43 +128,45 @@ const SignUp: FC<Props> = ({ setRoute }) => {
               onChange={handleChange}
               onBlur={handleBlur}
               placeholder="Enter your password"
-              className={`border-2 px-3 py-2 rounded-md w-full text-white bg-transparent
-                ${errors.password && touched.password ? "border-red-500" : "border-gray-300 focus:border-blue-500"}`}
+              className={`border px-3 py-1.5 sm:py-2.5 rounded-xl w-full text-xs sm:text-base text-black bg-white font-sans outline-none transition-all
+                ${errors.password && touched.password ? "border-red-500" : "border-gray-300 focus:border-[#8f9785]"}`}
             />
             <button
               type="button"
-              className="absolute inset-y-0 right-3 flex items-center text-gray-500"
+              className="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-black"
               onClick={togglePasswordVisibility}
               aria-label="Toggle password visibility"
             >
-              {show ? <AiOutlineEye size={20} /> : <AiOutlineEyeInvisible size={20} />}
+              {show ? <AiOutlineEye className="w-4 h-4 sm:w-5 sm:h-5" /> : <AiOutlineEyeInvisible className="w-4 h-4 sm:w-5 sm:h-5" />}
             </button>
           </div>
-          {errors.password && touched.password && <span className="text-red-500 text-sm mt-1">{errors.password}</span>}
+          {errors.password && touched.password && <span className="text-red-500 text-xs sm:text-sm mt-0.5">{errors.password}</span>}
         </div>
 
         {/* ✅ Submit Button */}
-        <div className="w-full mt-4">
-          <button type="submit" className={styles.button}>
+        <div className="w-full mt-2 sm:mt-4">
+          <button type="submit" className="flex flex-row justify-center items-center py-2 sm:py-3 px-6 rounded-full cursor-pointer bg-[#8f9785] hover:bg-[#7a8271] text-white min-h-[38px] sm:min-h-[45px] w-full text-xs sm:text-[16px] font-sans font-bold transition-all duration-200">
             Sign Up
           </button>
         </div>
 
-        <h5 className="text-center pt-3 font-Poppins text-[14px] text-white">
+        <h5 className="text-center pt-1 sm:pt-2 font-sans text-[11px] sm:text-[14px] text-[#474545] font-medium">
           Or Join with
         </h5>
 
         {/* ✅ Google & GitHub Login */}
-        <div className="flex items-center justify-center space-x-4 my-2">
-          <button type="button" aria-label="Sign up with Google">
-            <FcGoogle size={30} className="cursor-pointer" />
+        <div className="flex items-center justify-center space-x-3 sm:space-x-4 my-1 sm:my-2">
+          <button type="button" aria-label="Sign up with Google" className="p-1.5 sm:p-2.5 bg-white border border-gray-300 rounded-full hover:border-[#8f9785] transition-colors">
+            <FcGoogle className="w-5 h-5 sm:w-6 sm:h-6 cursor-pointer" />
           </button>
-          <AiFillGithub size={30} className="cursor-pointer text-white" />
+          <button type="button" aria-label="Sign up with GitHub" className="p-1.5 sm:p-2.5 bg-white border border-gray-300 rounded-full hover:border-[#8f9785] transition-colors">
+            <AiFillGithub className="w-5 h-5 sm:w-6 sm:h-6 cursor-pointer text-black" />
+          </button>
         </div>
 
-        <h5 className="text-center pt-3 font-Poppins text-[14px] text-white">
+        <h5 className="text-center pt-1 sm:pt-2 font-sans text-[11px] sm:text-[14px] text-[#474545]">
           Already have an account?{" "}
-          <span className="text-blue-500 cursor-pointer" onClick={() => setRoute("Login")}>
+          <span className="text-[#8f9785] font-bold cursor-pointer hover:underline" onClick={() => setRoute("Login")}>
             Sign In
           </span>
         </h5>

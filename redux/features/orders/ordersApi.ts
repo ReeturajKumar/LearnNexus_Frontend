@@ -1,6 +1,6 @@
 import { apiSlice } from "../api/apiSlice";
 
-export const ordersApi = apiSlice.injectEndpoints({
+const ordersApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getOrder: builder.query({
       query: () => ({

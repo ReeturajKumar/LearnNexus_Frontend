@@ -95,19 +95,19 @@ const CourseDetails = ({ data, stripePromise, clientSecret,setRoute,setOpen:open
         <div className="flex flex-col-reverse lg:flex-row gap-8">
           {/* Left Side - Course Details */}
           <div className="w-full lg:w-[65%]">
-            <h1 className="text-[25px] font-Poppins font-semibold text-white">
+            <h1 className="text-[25px] font-sans font-bold text-black">
               {data.name}
             </h1>
             <div className="flex items-center justify-between pt-3">
               <Ratings rating={data.ratings} />
-              <h5 className="text-white">
+              <h5 className="text-[#474545] font-semibold">
                 {data.purchased} Students
               </h5>
             </div>
 
             {/* What You Will Learn */}
             <div className="mt-5">
-              <h2 className="text-[22px] font-semibold text-white">
+              <h2 className="text-[22px] font-bold text-black">
                 What You Will Learn From This Course
               </h2>
               <ul className="mt-3 space-y-2">
@@ -115,9 +115,9 @@ const CourseDetails = ({ data, stripePromise, clientSecret,setRoute,setOpen:open
                   <li key={index} className="flex items-center">
                     <IoMdCheckboxOutline
                       size={20}
-                      className="text-white"
+                      className="text-[#8f9785]"
                     />
-                    <p className="ml-2 text-white">
+                    <p className="ml-2 text-black font-medium">
                       {item.title}
                     </p>
                   </li>
@@ -126,7 +126,7 @@ const CourseDetails = ({ data, stripePromise, clientSecret,setRoute,setOpen:open
             </div>
 
             <div className="mt-5">
-              <h2 className="text-[22px] font-semibold text-white">
+              <h2 className="text-[22px] font-bold text-black">
                 What are the prerequisites?
               </h2>
               <ul className="mt-3 space-y-2">
@@ -134,9 +134,9 @@ const CourseDetails = ({ data, stripePromise, clientSecret,setRoute,setOpen:open
                   <li key={index} className="flex items-center">
                     <IoMdCheckboxOutline
                       size={20}
-                      className="text-white"
+                      className="text-[#8f9785]"
                     />
-                    <p className="ml-2 text-white">
+                    <p className="ml-2 text-black font-medium">
                       {item.title}
                     </p>
                   </li>
@@ -146,7 +146,7 @@ const CourseDetails = ({ data, stripePromise, clientSecret,setRoute,setOpen:open
               <br />
               <br />
               <div>
-                <h1 className="text-[25px] font-semibold text-white">
+                <h1 className="text-[25px] font-bold text-black">
                   Course Overview
                 </h1>
                 <CourseContentList data={data?.courseData} isDemo={true} />
@@ -155,10 +155,10 @@ const CourseDetails = ({ data, stripePromise, clientSecret,setRoute,setOpen:open
 
             {/* Course Details */}
             <div className="mt-5">
-              <h2 className="text-[22px] font-semibold text-white">
+              <h2 className="text-[22px] font-bold text-black">
                 Course Details
               </h2>
-              <p className="text-[18px] whitespace-pre-line text-white">
+              <p className="text-[18px] whitespace-pre-line text-[#474545]">
                 {data.description}
               </p>
             </div>
@@ -169,10 +169,10 @@ const CourseDetails = ({ data, stripePromise, clientSecret,setRoute,setOpen:open
               <div className="flex items-center gap-2">
                 {" "}
                 {/* Ensures everything is inline */}
-                <h5 className="text-2xl font-semibold font-poppins text-white flex items-center gap-2">
+                <h5 className="text-2xl font-bold font-sans text-black flex items-center gap-2">
                   {data?.ratings?.toFixed(1)}
                   <Ratings rating={data?.ratings} />
-                  <span className="text-gray-400 text-lg">
+                  <span className="text-[#474545] text-lg font-medium">
                     | Course Rating ({data?.reviews?.length} Reviews)
                   </span>
                 </h5>
@@ -182,12 +182,12 @@ const CourseDetails = ({ data, stripePromise, clientSecret,setRoute,setOpen:open
               {data?.reviews &&
                 [...data.reviews].reverse().map((item: any, index: number) => (
                   <div
-                    className="w-full pb-6"
+                    className="w-full pb-6 border-b border-gray-200 mb-4"
                     key={index}
                   >
                     <div className="flex items-center gap-4">
                       {/* User Avatar */}
-                      <div className="w-12 h-12 bg-gray-600 rounded-full flex items-center justify-center cursor-pointer">
+                      <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center cursor-pointer">
                         <Image
                           src={item?.user?.avatar?.url || avatar}
                           alt={item?.user?.name}
@@ -199,7 +199,7 @@ const CourseDetails = ({ data, stripePromise, clientSecret,setRoute,setOpen:open
 
                       {/* User Name & Rating */}
                       <div>
-                        <h5 className="text-lg font-semibold text-white">
+                        <h5 className="text-lg font-bold text-black">
                           {item?.user?.name}
                         </h5>
                         <Ratings rating={item.rating} />
@@ -208,10 +208,10 @@ const CourseDetails = ({ data, stripePromise, clientSecret,setRoute,setOpen:open
 
                     {/* Review Content */}
                     <div className="mt-2 ml-16">
-                      <p className="text-gray-300">
+                      <p className="text-[#474545]">
                         {item.comment}
                       </p>
-                      <small className="text-gray-400">
+                      <small className="text-gray-500">
                         {format(item.createdAt)}
                       </small>
                     </div>
@@ -222,25 +222,25 @@ const CourseDetails = ({ data, stripePromise, clientSecret,setRoute,setOpen:open
 
           {/* Right Side - Course Player */}
           <div className="w-full lg:w-[35%] relative">
-            <div className="sticky top-[100px] left-0 w-full">
+            <div className="sticky top-[100px] left-0 w-full bg-white p-5 rounded-2xl border border-gray-200">
               <CoursePlayer videoUrl={data.demoUrl} title={data.title} />
 
-              <div className="flex items-center gap-3 pt-5">
+              <div className="flex items-center gap-3 pt-5 font-sans">
                 {/* Course Price */}
-                <h1 className="text-[25px] font-Poppins font-semibold text-white">
-                  {data.price === 0 ? "Free" : `${data.price}$`}
+                <h1 className="text-[25px] font-sans font-bold text-[#8f9785]">
+                  {data.price === 0 ? "Free" : `$${data.price}`}
                 </h1>
 
                 {/* Original Estimated Price (Strikethrough) */}
                 {data.estimatedPrice && data.estimatedPrice > data.price && (
-                  <h5 className="text-[20px] mb-5 line-through opacity-60 font-Poppins font-medium text-white">
-                    {data.estimatedPrice}$
+                  <h5 className="text-[20px] line-through text-gray-400 font-sans font-medium">
+                    ${data.estimatedPrice}
                   </h5>
                 )}
 
                 {/* Discount Percentage */}
                 {discountedPrice > 0 && (
-                  <h4 className="text-[20px] font-Poppins font-semibold text-white">
+                  <h4 className="text-[18px] font-sans font-semibold text-[#474545]">
                     {discountedPrice}% Off
                   </h4>
                 )}
@@ -249,40 +249,40 @@ const CourseDetails = ({ data, stripePromise, clientSecret,setRoute,setOpen:open
               <div className="flex items-center">
                {isPurchased ? (
   <Link
-    className={`${styles.button} !w-[180px] my-3 font-poppins cursor-pointer !bg-[crimson] text-white`}
+    className={`${styles.button} !w-[180px] my-3 font-sans cursor-pointer !bg-[#8f9785] text-white hover:!bg-[#7a8271] font-bold`}
     href={`/course-access/${data._id}`}
   >
     Go To Course
   </Link>
 ) : (
   <button
-    className={`${styles.button} !w-[220px] my-3 font-poppins cursor-pointer !bg-[crimson]`}
+    className={`${styles.button} !w-[220px] my-3 font-sans cursor-pointer !bg-[#8f9785] text-white hover:!bg-[#7a8271] font-bold`}
     onClick={handleOrder}
   >
-    {data.price === 0 ? "Enroll Now For Free" : `Buy Now ${data.price}$`}
+    {data.price === 0 ? "Enroll Now For Free" : `Buy Now $${data.price}`}
   </button>
 )}
 
               </div>
               <br />
-              <p className="pb-1 text-white">
-                <TbSourceCode className="inline-block mr-2" /> Source Code
+              <p className="pb-1 text-black font-medium">
+                <TbSourceCode className="inline-block mr-2 text-[#8f9785]" /> Source Code
                 Included
               </p>
-              <p className="pb-1 text-white">
-                <MdAccessTime className="inline-block mr-2" /> Full Lifetime
+              <p className="pb-1 text-black font-medium">
+                <MdAccessTime className="inline-block mr-2 text-[#8f9785]" /> Full Lifetime
                 Access
               </p>
-              <p className="pb-1 text-white">
-                <MdInstallDesktop className="inline-block mr-2" /> On Mobile And
+              <p className="pb-1 text-black font-medium">
+                <MdInstallDesktop className="inline-block mr-2 text-[#8f9785]" /> On Mobile And
                 Desktop
               </p>
-              <p className="pb-1 text-white">
-                <TbCertificate className="inline-block mr-2" /> Certificate Of
+              <p className="pb-1 text-black font-medium">
+                <TbCertificate className="inline-block mr-2 text-[#8f9785]" /> Certificate Of
                 Completion
               </p>
-              <p className="pb-3 800px:pb-1 text-white">
-                <MdSupportAgent className="inline-block mr-2" /> Lifetime
+              <p className="pb-3 800px:pb-1 text-black font-medium">
+                <MdSupportAgent className="inline-block mr-2 text-[#8f9785]" /> Lifetime
                 Technical Support
               </p>
             </div>
@@ -293,7 +293,7 @@ const CourseDetails = ({ data, stripePromise, clientSecret,setRoute,setOpen:open
       <>
         {open && (
           <div className="w-full min-h-screen bg-[#00000036] fixed top-0 left-0 z-50 flex items-center justify-center">
-            <div className="w-[500px] min-h-[500px] bg-white rounded-xl shadow p-3">
+            <div className="w-[500px] min-h-[500px] bg-white rounded-xl border border-gray-200 p-3">
               <div className="w-full flex justify-end">
                 <IoMdCloseCircleOutline
                   size={30}

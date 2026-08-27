@@ -204,7 +204,7 @@ const CourseContentMedia = ({
       </div>
 
       {/* Course Title */}
-      <h1 className="text-[25px] font-Poppins font-semibold text-white pt-5">
+      <h1 className="text-[25px] font-sans font-bold text-white pt-5">
         {data[activeVideo]?.title}
       </h1>
 

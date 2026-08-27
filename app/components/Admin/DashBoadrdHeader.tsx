@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
@@ -72,40 +71,40 @@ const DashboardHeader: FC<Props> = ({ open = false, setOpen = () => {} }) => {
   return (
     <div className="w-full flex items-center justify-end p-3 fixed top-5 right-0 z-50">
       <div className="relative cursor-pointer ml-3" onClick={() => setOpen(!open)}>
-        <NotificationsOutlinedIcon className="text-2xl text-white" />
+        <NotificationsOutlinedIcon className="text-2xl text-black" />
         {notifications.length > 0 && (
-          <span className="absolute -top-2 -right-2 bg-[#3ccba0] rounded-full w-[20px] h-[20px] text-[12px] flex items-center justify-center text-white">
+          <span className="absolute -top-2 -right-2 bg-[#8f9785] text-white font-bold rounded-full w-[20px] h-[20px] text-[12px] flex items-center justify-center">
             {notifications.length}
           </span>
         )}
 
         {/* Dropdown */}
         {open && (
-          <div className="w-[350px] max-h-[60vh] overflow-y-auto py-3 px-3 border border-[#ffffff0c] bg-[#0e1633] absolute right-0 top-12 shadow-xl rounded-md">
-            <h5 className="text-center py-2 text-white text-[20px] font-poppins font-semibold">
+          <div className="w-[350px] max-h-[60vh] overflow-y-auto py-3 px-3 border border-gray-200 bg-white absolute right-0 top-12 rounded-2xl font-sans">
+            <h5 className="text-center py-2 text-black text-[18px] font-sans font-bold border-b border-gray-200">
               Notifications
             </h5>
             {notifications.length === 0 ? (
-              <p className="text-center text-gray-400 mt-5 font-poppins">
+              <p className="text-center text-[#474545] my-6 font-sans">
                 No new notifications
               </p>
             ) : (
               notifications.map((item: any, index: number) => (
                 <div
                   key={item._id || index}
-                  className="mb-3 p-3 rounded-lg bg-[#2d3a4e] shadow-sm"
+                  className="mt-3 p-3 rounded-xl bg-white border border-gray-200 font-sans"
                 >
                   <div className="flex justify-between items-start mb-1">
-                    <p className="font-medium text-white">{item.title}</p>
+                    <p className="font-semibold text-black text-sm">{item.title}</p>
                     <button
-                      className="text-sm text-blue-500 hover:underline"
+                      className="text-xs text-[#8f9785] font-bold hover:underline"
                       onClick={() => handleNotificationStatusChange(item._id)}
                     >
                       Mark as read
                     </button>
                   </div>
-                  <p className="text-sm text-gray-300">{item.message}</p>
-                  <p className="text-xs text-gray-400 mt-1">{format(item.createdAt)}</p>
+                  <p className="text-xs text-[#474545]">{item.message}</p>
+                  <p className="text-[11px] text-gray-500 mt-1">{format(item.createdAt)}</p>
                 </div>
               ))
             )}

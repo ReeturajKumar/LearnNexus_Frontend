@@ -59,23 +59,25 @@ const AdminSidebar = () => {
     <Box
       sx={{
         "& .pro-sidebar-inner": {
-          background: "#111C43 !important",
+          background: "#ffffff !important",
+          borderRight: "1px solid #e5e7eb !important",
         },
         "& .pro-icon-wrapper": {
           backgroundColor: "transparent !important",
         },
         "& .pro-inner-item:hover": {
-          color: "#868dfb !important",
+          color: "#8f9785 !important",
         },
         "& .pro-menu-item.active": {
-          color: "#6870fa !important",
+          color: "#8f9785 !important",
         },
         "& .pro-inner-item": {
           padding: "5px 35px 5px 20px !important",
           opacity: 1,
+          color: "#1c1b1b !important",
         },
       }}
-      className="bg-[#111C43]"
+      className="bg-white"
     >
       <ProSidebar
         collapsed={isCollapsed}
@@ -101,12 +103,12 @@ const AdminSidebar = () => {
                 ml="15px"
               >
                 <Link href="/">
-                  <h3 className="text-[25px] font-Poppins uppercase text-white">
+                  <h3 className="text-[25px] font-sans font-bold uppercase text-[#1c1b1b] hover:text-[#8f9785] transition-colors">
                     LearnNexus
                   </h3>
                 </Link>
                 <IconButton onClick={() => setIsCollapsed(!isCollapsed)}>
-                  <ArrowBackIosOutlinedIcon className="text-[#ffffffc1]" />
+                  <ArrowBackIosOutlinedIcon className="text-[#1c1b1b]" />
                 </IconButton>
               </Box>
             )}
@@ -122,14 +124,14 @@ const AdminSidebar = () => {
                   style={{
                     cursor: "pointer",
                     borderRadius: "50%",
-                    border: "3px solid #5b6fe6",
+                    border: "3px solid #8f9785",
                   }}
                 />
               </Box>
               <Box textAlign="center">
                 <Typography
                   variant="h4"
-                  className="!text-[20px] text-[#ffffffc1]"
+                  className="!text-[20px] text-[#1c1b1b] font-bold"
                   sx={{ m: "10px 0" }}
                 >
                   {user?.name}
@@ -137,7 +139,7 @@ const AdminSidebar = () => {
                 <Typography
                   variant="h6"
                   sx={{ m: "10px 0" }}
-                  className="!text-[20px] text-[#ffffffc1] capitalize"
+                  className="!text-[16px] text-[#474545] capitalize font-medium"
                 >
                   - {user?.role}
                 </Typography>
@@ -154,7 +156,7 @@ const AdminSidebar = () => {
             />
             <Typography
               variant="h5"
-              className="!text-[18px] text-[#ffffffc1] capitalize !font-[400]"
+              className="!text-[16px] text-[#474545] capitalize !font-[600]"
               sx={{ m: "10px 0" }}
             >
               {!isCollapsed && "Data"}
@@ -175,7 +177,7 @@ const AdminSidebar = () => {
             />
             <Typography
               variant="h5"
-              className="!text-[18px] text-[#ffffffc1] capitalize !font-[400]"
+              className="!text-[16px] text-[#474545] capitalize !font-[600]"
               sx={{ m: "10px 0" }}
             >
               {!isCollapsed && "Content"}
@@ -196,7 +198,7 @@ const AdminSidebar = () => {
             />
             <Typography
               variant="h5"
-              className="!text-[18px] text-[#ffffffc1] capitalize !font-[400]"
+              className="!text-[16px] text-[#474545] capitalize !font-[600]"
               sx={{ m: "10px 0" }}
             >
               {!isCollapsed && "Customization"}
@@ -224,7 +226,7 @@ const AdminSidebar = () => {
             />
             <Typography
               variant="h5"
-              className="!text-[18px] text-[#ffffffc1] capitalize !font-[400]"
+              className="!text-[16px] text-[#474545] capitalize !font-[600]"
               sx={{ m: "10px 0" }}
             >
               {!isCollapsed && "Controllers"}
@@ -238,7 +240,7 @@ const AdminSidebar = () => {
             />
             <Typography
               variant="h5"
-              className="!text-[18px] text-[#ffffffc1] capitalize !font-[400]"
+              className="!text-[16px] text-[#474545] capitalize !font-[600]"
               sx={{ m: "10px 0" }}
             >
               {!isCollapsed && "Analytics"}
@@ -267,7 +269,7 @@ const AdminSidebar = () => {
 
             <Typography
               variant="h5"
-              className="!text-[18px] text-[#ffffffc1] capitalize !font-[400]"
+              className="!text-[16px] text-[#474545] capitalize !font-[600]"
               sx={{ m: "10px 0" }}
             >
               {!isCollapsed && "Extras"}

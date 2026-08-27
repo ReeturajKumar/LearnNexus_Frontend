@@ -60,9 +60,11 @@ const CoursesClientPage = () => {
               <br />
               <div className="w-full flex items-center flex-wrap">
                 <div
-                  className={`h-[35px] ${
-                    category === 'All' ? 'bg-[crimson]' : 'bg-[#5050cb]'
-                  } m-3 px-3 rounded-[30px] flex items-center justify-center cursor-pointer font-poppins`}
+                  className={`h-[38px] ${
+                    category === 'All'
+                      ? 'bg-[#8f9785] text-white font-bold'
+                      : 'bg-white text-[#474545] border border-gray-300 hover:bg-gray-100'
+                  } m-2 px-4 rounded-full flex items-center justify-center cursor-pointer font-sans transition-all duration-200 text-sm font-semibold`}
                   onClick={() => setCategory('All')}
                 >
                   All
@@ -71,9 +73,11 @@ const CoursesClientPage = () => {
                   categories.map((item: any, index: number) => (
                     <div key={index}>
                       <div
-                        className={`h-[35px] ${
-                          category === item.title ? 'bg-[crimson]' : 'bg-[#5050cb]'
-                        } m-3 px-3 rounded-[30px] flex items-center justify-center cursor-pointer font-poppins`}
+                        className={`h-[38px] ${
+                          category === item.title
+                            ? 'bg-[#8f9785] text-white font-bold'
+                            : 'bg-white text-[#474545] border border-gray-300 hover:bg-gray-100'
+                        } m-2 px-4 rounded-full flex items-center justify-center cursor-pointer font-sans transition-all duration-200 text-sm font-semibold`}
                         onClick={() => setCategory(item.title)}
                       >
                         {item.title}

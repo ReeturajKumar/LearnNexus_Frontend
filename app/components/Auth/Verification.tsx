@@ -80,7 +80,7 @@ const Verification: FC<Props> = ({ setRoute }) => {
       <h1 className={`${styles.title}`}>Verify Your Account</h1>
       <br />
       <div className="w-full flex items-center justify-center mt-2">
-        <div className="w-[80px] h-[80px] rounded-full bg-[#497DF2] flex items-center justify-center">
+        <div className="w-[80px] h-[80px] rounded-full bg-[#8f9785] text-white flex items-center justify-center">
           <VscWorkspaceTrusted size={40} />
         </div>
       </div>
@@ -93,10 +93,10 @@ const Verification: FC<Props> = ({ setRoute }) => {
               type="number"
               key={key}
               ref={inputRefs[index]}
-              className={`w-[65px] h-[65px] bg-transparent border-[3px] rounded-[10px] flex items-center text-white justify-center text-[18px] font-Poppins outline-none text-center ${
+              className={`w-[60px] h-[60px] bg-white border-2 rounded-xl flex items-center text-black justify-center text-[20px] font-bold font-sans outline-none text-center focus:border-[#8f9785] transition-all ${
                 invalidError
                   ? "shake border-red-500"
-                  : "border-white"
+                  : "border-gray-300"
               }`}
               placeholder=""
               maxLength={1}
@@ -114,13 +114,12 @@ const Verification: FC<Props> = ({ setRoute }) => {
         </button>
       </div>
       <br />
-      <h5 className="text-center pt-4 font-Poppins text-[14px] text-white">
+      <h5 className="text-center pt-4 font-sans text-[14px] text-[#474545]">
         Go Back to sign in?{" "}
         <span
-          className="text-blue-500 cursor-pointer"
+          className="text-[#8f9785] font-bold cursor-pointer hover:underline"
           onClick={() => setRoute("Login")}
         >
-          {" "}
           Sign In
         </span>
       </h5>

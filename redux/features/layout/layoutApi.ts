@@ -1,6 +1,6 @@
 import { apiSlice } from "../api/apiSlice";
 
-export const layoutApi = apiSlice.injectEndpoints({
+const layoutApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getHeroData: builder.query({
       query: (type) => ({

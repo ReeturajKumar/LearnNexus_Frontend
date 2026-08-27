@@ -41,7 +41,7 @@ body {
   cursor: pointer;
   box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.15);
   transition: background-color 0.3s;
-  animation: moveUpDown 1.5s ease-in-out infinite;
+  animation: none;
 }
 
 .chat-button img {
@@ -294,6 +294,10 @@ body {
 
 /* Responsive Adjustments */
 @media (max-width: 768px) {
+  .chat-button {
+    display: none !important;
+  }
+
   .chat-window {
     width: 90%;
     height: 500px;

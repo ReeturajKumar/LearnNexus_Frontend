@@ -48,12 +48,7 @@ const Chatbot: FC = () => {
 
   useEffect(() => {
     if (chatButtonRef.current) {
-      if (isOpen) {
-        chatButtonRef.current.style.animation = "none";
-      } else {
-        chatButtonRef.current.style.animation =
-          "moveUpDown 1.5s ease-in-out infinite";
-      }
+      chatButtonRef.current.style.animation = "none";
     }
   }, [isOpen]);
 

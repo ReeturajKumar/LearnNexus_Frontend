@@ -1,6 +1,6 @@
 import { apiSlice } from "../api/apiSlice";
 
-export const notificationApi = apiSlice.injectEndpoints({
+const notificationApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getAllNotifications: builder.query({
       query: () => ({

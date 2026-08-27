@@ -28,7 +28,7 @@ const FAQ = dynamic(() => import("./components/Route/FAQ"), {
 
 const Footer = dynamic(() => import("./components/Footer/Footer"), {
   loading: () => (
-    <div className="h-40 w-full animate-pulse bg-gray-900" />
+    <div className="h-40 w-full animate-pulse bg-gray-200" />
   ),
 });
 

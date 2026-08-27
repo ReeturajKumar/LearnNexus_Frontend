@@ -36,8 +36,8 @@ const ChangePassword: FC<Props> = (props) => {
     }
   }, [isSuccess, error]);
   return (
-    <div className="w-full pl-7 px-2 md:px-5 md:pl-0">
-      <h1 className="block text-[25px] md:text-[30px] font-poppins text-center font-[500] text-white pb-2">
+    <div className="w-full pl-7 px-2 md:px-5 md:pl-0 font-sans">
+      <h1 className="block text-[25px] md:text-[30px] font-sans text-center font-bold text-black pb-2">
         Change Password
       </h1>
       <div className="w-full">
@@ -47,7 +47,7 @@ const ChangePassword: FC<Props> = (props) => {
           className="flex flex-col items-center justify-center w-full"
         >
           <div className="w-[100%] md:w-[60%] mt-5">
-            <label className="block text-white pb-2">
+            <label className="block text-black pb-2 font-semibold">
               Enter your Old Password
             </label>
             <input
@@ -60,9 +60,9 @@ const ChangePassword: FC<Props> = (props) => {
             />
           </div>
 
-          <div className="w-[100%] md:w-[60%] mt-2">
-            <label className="block text-white pb-2">
-              Enter your Your Password
+          <div className="w-[100%] md:w-[60%] mt-4">
+            <label className="block text-black pb-2 font-semibold">
+              Enter your New Password
             </label>
             <input
               required
@@ -74,9 +74,9 @@ const ChangePassword: FC<Props> = (props) => {
             />
           </div>
 
-          <div className="w-[100%] md:w-[60%] mt-2">
-            <label className="block text-white pb-2">
-              Enter your Confirm Password
+          <div className="w-[100%] md:w-[60%] mt-4">
+            <label className="block text-black pb-2 font-semibold">
+              Confirm your New Password
             </label>
             <input
               required
@@ -90,7 +90,7 @@ const ChangePassword: FC<Props> = (props) => {
             <input
               type="submit"
               value={"Update Password"}
-              className={`w-[95%] h-[40px] border border-[#37a39a] text-center text-white rounded-[3px] mt-8 cursor-pointer`}
+              className={`w-[95%] h-[45px] bg-[#8f9785] hover:bg-[#7a8271] text-white font-bold rounded-xl mt-8 font-sans cursor-pointer transition-all duration-200`}
               required
             />
           </div>

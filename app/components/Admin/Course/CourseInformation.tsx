@@ -233,7 +233,7 @@ const CourseInformation: FC<Props> = ({
             {courseInfo.thumbnail ? (
               <img src={courseInfo.thumbnail} alt="Thumbnail" className="w-full max-h-full object-cover" />
             ) : (
-              <span className="text-white">
+              <span className="text-black font-medium">
                 Drag and drop a file here, or click to select a file
               </span>
             )}
@@ -241,7 +241,7 @@ const CourseInformation: FC<Props> = ({
         </div>
         <br />
         <div className="w-full flex justify-end items-center">
-          <input type="submit" value="Next" className="w-full md:w-[180px] h-[40px] bg-[#37a39a] text-center text-white rounded mt-8 cursor-pointer" />
+          <input type="submit" value="Next" className="w-full md:w-[180px] h-[45px] bg-[#8f9785] hover:bg-[#7a8271] text-white font-bold text-center rounded-xl mt-8 cursor-pointer font-sans transition-all" />
         </div>
         <br />
       </form>

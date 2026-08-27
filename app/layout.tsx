@@ -1,6 +1,6 @@
 "use client";
 import "./globals.css";
-import { Poppins, Josefin_Sans } from "next/font/google";
+import { Source_Sans_3 } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import dynamic from "next/dynamic";
 import { Providers } from "./Provider";
@@ -16,17 +16,10 @@ const Chatbot = dynamic(() => import("./components/Chatbot/Chatbot"), {
   ssr: false,
 });
 
-const poppins = Poppins({
+const sourceSans = Source_Sans_3({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-Poppins",
-  display: "swap",
-});
-
-const josefin = Josefin_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-Josefin",
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  variable: "--font-SourceSans",
   display: "swap",
 });
 
@@ -38,7 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning={true}>
       <body
-        className={`${poppins.variable} ${josefin.variable} bg-no-repeat bg-gradient-to-b from-gray-900 to-black duration-300`}
+        className={`${sourceSans.variable} font-sans bg-white text-black antialiased selection:bg-[#8f9785] selection:text-white duration-300 min-h-screen`}
       >
         <Providers>
           <SessionProvider>

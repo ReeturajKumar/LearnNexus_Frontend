@@ -28,7 +28,6 @@ const Page = (props: Props) => {
           setOpen={setOpen}
           activeItem={activeItem}
         />
-        <br />
         <About />
         <Footer/>
     </div>

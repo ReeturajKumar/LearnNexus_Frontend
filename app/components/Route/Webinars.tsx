@@ -30,38 +30,48 @@ const webinars = [
 
 const Webinars = () => {
   return (
-    <div className="w-full max-w-7xl mx-auto pt-10 pb-20 px-4 ">
-      <h1 className="text-center font-poppins text-3xl lg:text-4xl font-bold tracking-tight text-white">
-        Upcoming & <span className="bg-gradient-to-r from-purple-500 to-blue-500 bg-clip-text text-transparent">Live Webinars</span>
-      </h1>
-      <p className="text-center text-gray-400 mt-2">Stay ahead in tech with expert-led sessions.</p>
-      
-      <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 ">
+    <section className="w-full max-w-7xl mx-auto pt-6 sm:pt-8 min-[768px]:pt-8 lg:pt-10 pb-12 sm:pb-16 lg:pb-20 px-3 sm:px-6 lg:px-8">
+      {/* Section Header */}
+      <div className="w-full text-center max-w-3xl mx-auto mb-5 sm:mb-8 lg:mb-10 font-sans px-2">
+        <h2 className="text-xl sm:text-2xl min-[768px]:text-2xl lg:text-4xl font-extrabold tracking-tight text-black leading-tight">
+          Upcoming & <span className="text-brand-sage">Live Webinars</span>
+        </h2>
+        <p className="text-xs sm:text-sm lg:text-base text-slate-custom font-medium mt-1 sm:mt-1.5">
+          Stay ahead in tech with expert-led sessions.
+        </p>
+      </div>
+
+      {/* Webinars Cards Grid: 1 col on mobile, 2 cols on 768px+, 3 cols on 1000px+ */}
+      <div className="grid grid-cols-1 min-[768px]:grid-cols-2 lg:grid-cols-3 gap-4 min-[768px]:gap-5 lg:gap-6 items-stretch">
         {webinars.map((webinar, index) => (
           <div
             key={index}
-            className="rounded-3xl p-5 shadow-[0_7px_14px_rgba(0,0,0,0.1)] bg-gray-900 w-full min-h-[180px]"
+            className="rounded-2xl sm:rounded-3xl p-3.5 min-[768px]:p-4 lg:p-5 bg-white border border-gray-200 hover:border-transparent hover:shadow-lg w-full flex flex-col justify-between transition-all duration-300 group"
           >
-            <img 
-              src={webinar.image} 
-              alt={webinar.title} 
-              className="w-full h-40 object-cover rounded-md"
-            />
-            <div className="mt-3">
-              <h3 className="text-lg sm:text-xl font-semibold text-white">{webinar.title}</h3>
+            <div>
+              <div className="overflow-hidden rounded-xl bg-gray-100">
+                <img 
+                  src={webinar.image} 
+                  alt={webinar.title} 
+                  className="w-full h-32 min-[768px]:h-36 lg:h-40 object-cover rounded-xl bg-gray-100"
+                />
+              </div>
+              <div className="mt-2.5 min-[768px]:mt-3">
+                <h3 className="text-base min-[768px]:text-lg lg:text-xl font-bold font-sans text-black truncate">{webinar.title}</h3>
+              </div>
+              <p className="text-brand-sage text-xs sm:text-xs min-[768px]:text-xs lg:text-sm font-bold mt-0.5 sm:mt-1 font-sans">{webinar.source}</p>
+              <p className="text-slate-custom text-xs sm:text-xs lg:text-sm mt-1.5 sm:mt-2 font-sans line-clamp-2 min-[768px]:line-clamp-2 lg:line-clamp-3 leading-relaxed">{webinar.description}</p>
             </div>
-            <p className="text-gray-400 text-sm mt-1">{webinar.source}</p>
-            <p className="text-gray-400 text-sm mt-2">{webinar.description}</p>
             <Link
               href={webinar.url}
-              className="mt-4 block text-center bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition"
+              className="mt-3 min-[768px]:mt-4 block text-center bg-brand-sage hover:bg-sage-hover text-white font-bold font-sans px-4 py-2 sm:py-2 min-[768px]:py-2 lg:py-2.5 rounded-xl transition duration-200 text-xs sm:text-xs lg:text-sm"
             >
               Join Now
             </Link>
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 };
 

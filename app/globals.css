@@ -3,27 +3,69 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 255, 255, 255;
-  --background-start-rgb: 0, 0, 0;
-  --background-end-rgb: 0, 0, 0;
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: 255, 255, 255;
+  --background-end-rgb: 255, 255, 255;
 
-  /* Custom branding text colors */
-  --text-primary: #ffffff;
-  --text-secondary: #9ca3af;
-  --color-brand-green: #22c55e;
+  /* LearnNexus Design System Palette */
+  --color-brand-sage: #8f9785;
+  --color-brand-sage-dark: #7a8271;
+  --color-brand-charcoal: #1c1b1b;
+  --color-brand-slate: #474545;
+  --color-cream: #f6f3ed;
+  --color-brand-offwhite: #ffffff;
+
+  --text-primary: #000000;
+  --text-secondary: #474545;
 }
 
-/* Custom global text color utilities */
+/* LearnNexus Global Utility Classes */
+.bg-brand-sage {
+  background-color: var(--color-brand-sage);
+}
+
+.hover\:bg-brand-sage:hover {
+  background-color: var(--color-brand-sage);
+}
+
+.hover\:bg-brand-sage-dark:hover {
+  background-color: var(--color-brand-sage-dark);
+}
+
+.text-brand-sage {
+  color: var(--color-brand-sage);
+}
+
+.hover\:text-brand-sage:hover {
+  color: var(--color-brand-sage);
+}
+
+.border-brand-sage {
+  border-color: var(--color-brand-sage);
+}
+
+.ring-brand-sage {
+  --tw-ring-color: var(--color-brand-sage);
+}
+
+.hover\:ring-brand-sage:hover {
+  --tw-ring-color: var(--color-brand-sage);
+}
+
+.bg-cream {
+  background-color: var(--color-cream);
+}
+
+.text-slate-custom {
+  color: var(--color-brand-slate);
+}
+
 .text-primary-color {
   color: var(--text-primary);
 }
 
 .text-secondary-color {
   color: var(--text-secondary);
-}
-
-.text-brand-green {
-  color: var(--color-brand-green);
 }
 
 input::-webkit-outer-spin-button,
@@ -54,14 +96,11 @@ input[type="number"] {
 
 body, input, button, select, textarea {
   color: rgb(var(--foreground-rgb));
-  font-family: var(--font-Poppins), sans-serif;
+  font-family: var(--font-SourceSans), "Source Sans Pro", sans-serif;
 }
 
 .hero_animation {
-  background-image: linear-gradient(147.92deg, hsla(239, 76%, 53%, 0.456)
-      10.41%,
-    hsla(0, 0%, 100%, 0) 89.25%);
-    animation: chnageBackgroundColor 8s infinite alternate;
+  background: #ffffff;
 }
 
 @keyframes chnageBackgroundColor {
@@ -87,44 +126,68 @@ body, input, button, select, textarea {
 
 
 @keyframes shake {
-  0% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-2px);
-  }
-  40% {
-    transform: translateX(2px);
-  }
-  60% {
-    transform: translateX(-2px);
-  }
-  80% {
-    transform: translateX(2px);
-  }
-  100% {
-    transform: translateX(0);
-  }
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  40% { transform: translateX(2px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+  100% { transform: translateX(0); }
 }
 
 
-.shake{
-  animation: shake 0.82s cubic-bezier(.36,.07,.19,.97) both;
+.shake {
   animation: shake 0.5s ease-in-out;
 }
 
 @keyframes marquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 30s linear infinite;
+  animation: marquee 65s linear infinite;
+}
+
+@keyframes marquee-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-reverse 65s linear infinite;
+}
+
+@keyframes vertical-marquee-up {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+
+.animate-vertical-marquee-up {
+  display: flex;
+  flex-direction: column;
+  animation: vertical-marquee-up 55s linear infinite;
+}
+
+.animate-vertical-marquee-up:hover {
+  animation-play-state: paused;
+}
+
+@keyframes vertical-marquee-down {
+  0% { transform: translateY(-50%); }
+  100% { transform: translateY(0); }
+}
+
+.animate-vertical-marquee-down {
+  display: flex;
+  flex-direction: column;
+  animation: vertical-marquee-down 55s linear infinite;
+}
+
+.animate-vertical-marquee-down:hover {
+  animation-play-state: paused;
 }
 

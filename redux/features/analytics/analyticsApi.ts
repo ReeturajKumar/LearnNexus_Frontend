@@ -1,6 +1,6 @@
 import { apiSlice } from "../api/apiSlice";
 
-export const analyticsApi = apiSlice.injectEndpoints({
+const analyticsApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getCoursesAnalytics: builder.query({
       query: () => ({

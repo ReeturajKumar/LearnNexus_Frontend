@@ -46,33 +46,33 @@ const CourseContentList: FC<Props> = (props) => {
         const sectionContentHours: number = sectionVideolength / 60;
 
         return (
-          <div key={section} className="rounded-lg shadow-md bg-gray-800 ml-4">
-            <div className="w-full flex items-center justify-between p-4 bg-gray-900">
-              <h2 className="text-lg font-semibold text-white">{section}</h2>
-              <button className="cursor-pointer text-white" onClick={() => toggleSection(section)}>
+          <div key={section} className="rounded-xl border border-gray-200 bg-white ml-4 mb-4 overflow-hidden font-sans">
+            <div className="w-full flex items-center justify-between p-4 bg-gray-50 border-b border-gray-200">
+              <h2 className="text-lg font-bold text-black">{section}</h2>
+              <button className="cursor-pointer text-black" onClick={() => toggleSection(section)}>
                 {isSectionVisible ? <BiSolidChevronUp size={20} /> : <BiSolidChevronDown size={20} />}
               </button>
             </div>
-            <div className="px-4 py-2 text-sm text-gray-300">
+            <div className="px-4 py-2 text-sm text-[#474545] font-medium border-b border-gray-100">
               {sectionVideoCount} Lessons
             </div>
             {isSectionVisible && (
-              <div className="w-full">
+              <div className="w-full divide-y divide-gray-100">
                 {sectionVideos.map((item: any, index: number) => {
                   const videoIndex: number = sectionStartIndex + index;
                   const contentLength: number = item.videoLength / 60;
 
                   return (
                     <div
-                      className={`w-full flex items-center gap-4 p-4 transition-all cursor-pointer hover:bg-gray-800 ${
-                        videoIndex === props.activeVideo ? 'bg-blue-900' : ''
+                      className={`w-full flex items-center gap-4 p-4 transition-all cursor-pointer hover:bg-gray-50 ${
+                        videoIndex === props.activeVideo ? 'bg-[#8f9785]/15 font-bold' : ''
                       }`}
                       key={item._id}
                       onClick={() => (props.isDemo ? null : props?.setActiveVideo(videoIndex))}
                     >
-                      <MdOutlineOndemandVideo size={25} className="text-blue-500" />
+                      <MdOutlineOndemandVideo size={25} className="text-[#8f9785]" />
                       <div>
-                        <h1 className="text-base font-medium text-white">{item.title}</h1>
+                        <h1 className="text-base font-semibold text-black">{item.title}</h1>
                       </div>
                     </div>
                   );
