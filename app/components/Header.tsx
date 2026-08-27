@@ -6,8 +6,7 @@ import NavItem from "../components/NavItem";
 import { HiOutlineUserCircle } from "react-icons/hi";
 import { FiSearch, FiX, FiHome, FiBookOpen, FiInfo, FiShield } from "react-icons/fi";
 import Image from "next/image";
-import avatar from "../../public/assets/avatar.webp";
-import toast from "react-hot-toast";
+import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 
 type Props = {
@@ -18,20 +17,13 @@ type Props = {
   setRoute: (route: string) => void;
 };
 
-// NOTE: manual auth (NextAuth session bridge, social-auth, login/signup modals)
-// was removed here. Sign-in is a placeholder until Clerk is wired in.
 const Header: FC<Props> = ({ activeItem }) => {
   const [active, setActive] = useState(false);
   const [openSideBar, setOpenSideBar] = useState(false);
   const [search, setSearch] = useState("");
   const [searchExpanded, setSearchExpanded] = useState(false);
-  const user: any = null;
   const currentYear = new Date().getFullYear();
   const router = useRouter();
-
-  const handleSignInClick = () => {
-    toast("Sign-in is coming soon", { icon: "🔒" });
-  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -145,46 +137,44 @@ const Header: FC<Props> = ({ activeItem }) => {
               </form>
             </div>
 
-            {/* Desktop User authenticated avatar OR Profile user icon */}
-            <div className="hidden min-[768px]:flex items-center">
-              {user ? (
-                <Link href={"/profile"}>
-                  <Image
-                    src={user.avatar ? user.avatar.url : avatar}
-                    alt="User avatar"
-                    width={30}
-                    height={30}
-                    className={`cursor-pointer rounded-full w-[30px] h-[30px] object-cover ring-2 transition duration-200 ${activeItem === 5 ? "ring-brand-sage" : "ring-transparent hover:ring-brand-sage"}`}
-                  />
+            {/* Desktop Auth Controls (Clerk) */}
+            <div className="hidden min-[768px]:flex items-center gap-3">
+              <Show when="signed-out">
+                <SignInButton mode="modal">
+                  <button className="text-sm font-semibold text-black hover:text-brand-sage transition duration-200 cursor-pointer">
+                    Sign In
+                  </button>
+                </SignInButton>
+                <SignUpButton mode="modal">
+                  <button className="text-sm font-bold text-white bg-[#8f9785] hover:bg-[#7a8271] px-4 py-1.5 rounded-full transition duration-200 cursor-pointer">
+                    Sign Up
+                  </button>
+                </SignUpButton>
+              </Show>
+              <Show when="signed-in">
+                <Link
+                  href="/profile"
+                  className={`text-sm font-semibold transition duration-200 ${activeItem === 5 ? "text-brand-sage" : "text-black hover:text-brand-sage"}`}
+                >
+                  Profile
                 </Link>
-              ) : (
-                <HiOutlineUserCircle
-                  size={26}
-                  className="cursor-pointer text-black hover:text-brand-sage transition duration-200"
-                  onClick={handleSignInClick}
-                />
-              )}
+                <UserButton />
+              </Show>
             </div>
 
             {/* Mobile Specific Controls (<768px) */}
             <div className="min-[768px]:hidden flex items-center gap-2 sm:gap-3">
-              {user ? (
-                <Link href={"/profile"}>
-                  <Image
-                    src={user.avatar ? user.avatar.url : avatar}
-                    alt="User"
-                    width={30}
-                    height={30}
-                    className="cursor-pointer rounded-full w-[30px] h-[30px] object-cover ring-1 ring-gray-300"
+              <Show when="signed-out">
+                <SignInButton mode="modal">
+                  <HiOutlineUserCircle
+                    size={25}
+                    className="cursor-pointer text-black hover:text-brand-sage transition duration-200"
                   />
-                </Link>
-              ) : (
-                <HiOutlineUserCircle
-                  size={25}
-                  className="cursor-pointer text-black hover:text-brand-sage transition duration-200"
-                  onClick={handleSignInClick}
-                />
-              )}
+                </SignInButton>
+              </Show>
+              <Show when="signed-in">
+                <UserButton />
+              </Show>
               <button
                 onClick={() => {
                   const chatBtn = document.querySelector(".chat-button") as HTMLElement;
@@ -232,35 +222,39 @@ const Header: FC<Props> = ({ activeItem }) => {
 
             {/* Bottom Profile / Auth Action */}
             <div className="pt-6 border-t border-gray-200">
-              {user ? (
-                <div className="flex items-center gap-3">
-                  <Link href="/profile" onClick={() => setOpenSideBar(false)} className="flex items-center gap-3 w-full p-3 rounded-2xl bg-gray-50 hover:bg-gray-100 transition duration-200">
-                    <Image
-                      src={user.avatar ? user.avatar.url : avatar}
-                      alt="User avatar"
-                      width={48}
-                      height={48}
-                      className="rounded-full w-[48px] h-[48px] object-cover ring-2 ring-brand-sage"
-                    />
-                    <div className="flex flex-col min-w-0">
-                      <span className="text-base font-semibold text-black truncate max-w-[200px]">
-                        {user.name}
-                      </span>
-                      <span className="text-xs text-brand-sage font-semibold">View Profile</span>
-                    </div>
+              <Show when="signed-out">
+                <div className="flex flex-col gap-3">
+                  <SignInButton mode="modal">
+                    <button
+                      onClick={() => setOpenSideBar(false)}
+                      className="w-full bg-black hover:bg-brand-sage text-white transition duration-200 py-3.5 rounded-2xl font-bold text-base shadow-md"
+                    >
+                      Sign In
+                    </button>
+                  </SignInButton>
+                  <SignUpButton mode="modal">
+                    <button
+                      onClick={() => setOpenSideBar(false)}
+                      className="w-full bg-white border-2 border-black text-black hover:border-brand-sage hover:text-brand-sage transition duration-200 py-3.5 rounded-2xl font-bold text-base"
+                    >
+                      Sign Up
+                    </button>
+                  </SignUpButton>
+                </div>
+              </Show>
+              <Show when="signed-in">
+                <div className="flex items-center gap-3 w-full p-3 rounded-2xl bg-gray-50">
+                  <UserButton />
+                  <Link
+                    href="/profile"
+                    onClick={() => setOpenSideBar(false)}
+                    className="flex flex-col min-w-0"
+                  >
+                    <span className="text-base font-semibold text-black">My Account</span>
+                    <span className="text-xs text-brand-sage font-semibold">View Profile</span>
                   </Link>
                 </div>
-              ) : (
-                <button
-                  onClick={() => {
-                    setOpenSideBar(false);
-                    handleSignInClick();
-                  }}
-                  className="w-full bg-black hover:bg-brand-sage text-white transition duration-200 py-3.5 rounded-2xl font-bold text-base shadow-md"
-                >
-                  Sign In
-                </button>
-              )}
+              </Show>
               <p className="text-center text-xs text-gray-400 mt-6">&copy; {currentYear} LearnNexus.</p>
             </div>
           </div>
