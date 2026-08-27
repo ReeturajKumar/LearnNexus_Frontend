@@ -5,6 +5,7 @@ import { useClerk } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import SidebarProfile from "./SidebarProfile";
 import ProfileInfo from "./ProfileInfo";
+import ProfileOverview from "./ProfileOverview";
 import CourseCard from "../Course/CourseCard";
 import { useGetAlllUserCoursesQuery } from "@/redux/features/courses/coursesApi";
 
@@ -13,11 +14,10 @@ type Props = {
 };
 
 const Profile: FC<Props> = ({ user }) => {
-  const [scroll, setScroll] = useState(false);
   const [active, setActive] = useState(1);
   const [avatar] = useState(null);
   const [courses, setCourses] = useState([]);
-  const {data} = useGetAlllUserCoursesQuery(undefined,{});
+  const { data } = useGetAlllUserCoursesQuery(undefined, {});
   const { signOut } = useClerk();
   const router = useRouter();
 
@@ -26,34 +26,21 @@ const Profile: FC<Props> = ({ user }) => {
   };
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScroll(window.scrollY > 85);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-
-
-  useEffect(() => {
     if (data) {
       const filteredCourses = user.courses
-      .map((userCourses:any) => 
-        data.courses.find((course: any) => course._id === userCourses._id))
-      .filter((course: any) => course !== undefined);
+        .map((userCourses: any) =>
+          data.courses.find((course: any) => course._id === userCourses._id)
+        )
+        .filter((course: any) => course !== undefined);
       setCourses(filteredCourses);
     }
   }, [data, user.courses]);
 
   return (
-    <div className="w-[85%] flex mx-auto pt-10 px-4">
-      {/* Sidebar */}
-      <div
-        className={`w-[310px] md:w-[310px] h-[450px] bg-slate-900 rounded-2lg shadow-lg mt-[80px] mb-[80px] sticky ${
-          scroll ? "top-[120px]" : "top-[30px]"
-        } left-[30px]`}
-      >
+    <div className="min-h-screen w-full flex bg-white font-sans">
+
+      {/* ── Sidebar ── */}
+      <div className="hidden md:flex flex-col w-16 flex-shrink-0 sticky top-0 h-screen bg-white border-r border-gray-100 z-30">
         <SidebarProfile
           user={user}
           active={active}
@@ -62,31 +49,68 @@ const Profile: FC<Props> = ({ user }) => {
           logOutHandler={logOutHandler}
         />
       </div>
-      {active === 1 && (
-        <div className="w-full h-full  bg-transparent mt-[80px] ">
-          <ProfileInfo avatar={avatar} user={user} />
-        </div>
-      )}
 
-{active === 3 && (
-  <div className="w-full mt-[80px] px-4">
-    {courses.length > 0 ? (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
-
-        {courses.map((item: any, index: number) => (
-          <CourseCard key={index} item={item} isProfile={true} />
-        ))}
+      {/* ── Profile Overview Panel ── */}
+      <div className="hidden md:flex flex-col flex-shrink-0">
+        <ProfileOverview user={user} courses={courses} avatar={avatar} />
       </div>
-    ) : (
-      <h1 className="text-center font-poppins text-[25px] leading-[35px] sm:text-3xl lg:text-4xl text-white mt-6 font-[700] tracking-tight">
-        You have not enrolled in any course
-      </h1>
-    )}
-  </div>
-)}
+
+      {/* ── Main Content ── */}
+      <main className="flex-1 min-h-screen overflow-y-auto bg-white p-6 sm:p-8">
+        <div className="w-full">
+
+          {/* ── My Profile ── */}
+          {active === 1 && (
+            <div className="w-full">
+              <ProfileInfo avatar={avatar} user={user} />
+            </div>
+          )}
+
+          {/* ── Enrolled Courses ── */}
+          {active === 3 && (
+            <div className="w-full">
+              <div className="mb-8">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight">
+                  Enrolled Courses
+                </h1>
+                <p className="text-gray-500 text-sm mt-1 font-medium">
+                  {courses.length} course{courses.length !== 1 ? "s" : ""} enrolled
+                </p>
+              </div>
+              {courses.length > 0 ? (
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                  {courses.map((item: any, index: number) => (
+                    <CourseCard key={index} item={item} isProfile={true} />
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-20 text-center">
+                  <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+                    <span className="text-3xl">🎓</span>
+                  </div>
+                  <h3 className="text-xl font-bold text-black mb-2">
+                    No courses yet
+                  </h3>
+                  <p className="text-gray-500 text-sm max-w-xs">
+                    You haven&apos;t enrolled in any courses yet. Browse our catalog to get started.
+                  </p>
+                  <a
+                    href="/courses"
+                    className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#8f9785] hover:bg-[#7a8271] text-white font-bold text-sm transition-all duration-200"
+                  >
+                    Browse Courses →
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
+
+        </div>
+      </main>
 
     </div>
   );
 };
 
 export default Profile;
+
