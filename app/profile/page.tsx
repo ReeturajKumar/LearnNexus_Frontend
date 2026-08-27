@@ -3,20 +3,20 @@
 "use client";
 import React, { FC, useState } from "react";
 import { useUser } from "@clerk/nextjs";
+import { useGetMeQuery } from "@/redux/features/user/userApi";
 import Header from "../components/Header";
 import Heading from "../utils/Heading";
+import Loader from "../components/Loader/Loader";
 import Profile from "../components/Profile/Profile";
 import Footer from "../components/Footer/Footer";
 
-// NOTE: manual-auth route protection (Protected/state.auth.user) was removed here.
-// This page has no source of the full backend user profile (courses, role, etc.)
-// until Clerk is wired into the backend; only the tab title uses Clerk's user.
 const Page: FC = () => {
   const [open, setOpen] = useState(false);
   const [activeItem, setActiveItem] = useState(5);
   const [route, setRoute] = useState("Login");
-  const { user: clerkUser } = useUser();
-  const user: any = null;
+  const { user: clerkUser, isLoaded } = useUser();
+  const { data, isLoading } = useGetMeQuery(undefined, { skip: !isLoaded || !clerkUser });
+  const user = data?.user;
   const displayName =
     clerkUser?.username || clerkUser?.fullName || clerkUser?.firstName || "User";
 
@@ -35,7 +35,7 @@ const Page: FC = () => {
           setRoute={setRoute}
           route={route}
         />
-        {user && <Profile user={user} />}
+        {!isLoaded || isLoading ? <Loader /> : user && <Profile user={user} />}
       </div>
       <Footer />
     </>

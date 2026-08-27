@@ -2,6 +2,17 @@ import { apiSlice } from "../api/apiSlice";
 
 const userApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
+    // The backend user record (Mongo doc: courses, role, avatar, etc.) for
+    // whoever the Clerk session belongs to. Auto-created on first call if
+    // this Clerk user has never hit the backend before.
+    getMe: builder.query({
+      query: () => ({
+        url: "me",
+        method: "GET",
+        credentials: "include" as const,
+      }),
+      providesTags: ["User"],
+    }),
     updateAvatar: builder.mutation({
       query: (avatar) => ({
         url: "update-user-avatar",
@@ -36,4 +47,4 @@ const userApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useUpdateAvatarMutation, useEditProfileMutation, useGetAllUsersQuery, useDeleteUserMutation } = userApi;
+export const { useGetMeQuery, useUpdateAvatarMutation, useEditProfileMutation, useGetAllUsersQuery, useDeleteUserMutation } = userApi;
