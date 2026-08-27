@@ -6,7 +6,7 @@ import NavItem from "../components/NavItem";
 import { HiOutlineUserCircle } from "react-icons/hi";
 import { FiSearch, FiX, FiHome, FiBookOpen, FiInfo, FiShield } from "react-icons/fi";
 import Image from "next/image";
-import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 
 type Props = {
@@ -141,15 +141,10 @@ const Header: FC<Props> = ({ activeItem }) => {
             <div className="hidden min-[768px]:flex items-center gap-3">
               <Show when="signed-out">
                 <SignInButton mode="modal">
-                  <button className="text-sm font-semibold text-black hover:text-brand-sage transition duration-200 cursor-pointer">
+                  <button className="text-sm font-bold text-white bg-[#8f9785] hover:bg-[#7a8271] px-4 py-1.5 rounded-full transition duration-200 cursor-pointer">
                     Sign In
                   </button>
                 </SignInButton>
-                <SignUpButton mode="modal">
-                  <button className="text-sm font-bold text-white bg-[#8f9785] hover:bg-[#7a8271] px-4 py-1.5 rounded-full transition duration-200 cursor-pointer">
-                    Sign Up
-                  </button>
-                </SignUpButton>
               </Show>
               <Show when="signed-in">
                 <Link
@@ -223,24 +218,14 @@ const Header: FC<Props> = ({ activeItem }) => {
             {/* Bottom Profile / Auth Action */}
             <div className="pt-6 border-t border-gray-200">
               <Show when="signed-out">
-                <div className="flex flex-col gap-3">
-                  <SignInButton mode="modal">
-                    <button
-                      onClick={() => setOpenSideBar(false)}
-                      className="w-full bg-black hover:bg-brand-sage text-white transition duration-200 py-3.5 rounded-2xl font-bold text-base shadow-md"
-                    >
-                      Sign In
-                    </button>
-                  </SignInButton>
-                  <SignUpButton mode="modal">
-                    <button
-                      onClick={() => setOpenSideBar(false)}
-                      className="w-full bg-white border-2 border-black text-black hover:border-brand-sage hover:text-brand-sage transition duration-200 py-3.5 rounded-2xl font-bold text-base"
-                    >
-                      Sign Up
-                    </button>
-                  </SignUpButton>
-                </div>
+                <SignInButton mode="modal">
+                  <button
+                    onClick={() => setOpenSideBar(false)}
+                    className="w-full bg-black hover:bg-brand-sage text-white transition duration-200 py-3.5 rounded-2xl font-bold text-base shadow-md"
+                  >
+                    Sign In
+                  </button>
+                </SignInButton>
               </Show>
               <Show when="signed-in">
                 <div className="flex items-center gap-3 w-full p-3 rounded-2xl bg-gray-50">
