@@ -20,6 +20,7 @@ const userApi = apiSlice.injectEndpoints({
         body: { avatar },
         credentials: "include" as const,
       }),
+      invalidatesTags: ["User"],
     }),
     editProfile: builder.mutation({
       query: ({ name }) => ({
@@ -28,6 +29,7 @@ const userApi = apiSlice.injectEndpoints({
         body: { name },
         credentials: "include" as const,
       }),
+      invalidatesTags: ["User"],
     }),
     getAllUsers: builder.query({
       query: () => ({
