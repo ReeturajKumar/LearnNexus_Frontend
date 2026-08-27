@@ -5,15 +5,8 @@ import React, { FC, useEffect, useState } from "react";
 import NavItem from "../components/NavItem";
 import { HiOutlineUserCircle } from "react-icons/hi";
 import { FiSearch, FiX, FiHome, FiBookOpen, FiInfo, FiShield } from "react-icons/fi";
-import CustomeModal from "../components/CustomModal";
-import Login from "../components/Auth/Login";
-import SignUp from "../components/Auth/SignUp";
-import Verification from "../components/Auth/Verification";
-import { useSelector } from "react-redux";
 import Image from "next/image";
 import avatar from "../../public/assets/avatar.webp";
-import { useSession } from "next-auth/react";
-import { useLogOutQuery, useSocialAuthMutation } from "@/redux/features/auth/authApi";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 
@@ -25,49 +18,20 @@ type Props = {
   setRoute: (route: string) => void;
 };
 
-const Header: FC<Props> = ({ activeItem, setOpen, route, open, setRoute }) => {
+// NOTE: manual auth (NextAuth session bridge, social-auth, login/signup modals)
+// was removed here. Sign-in is a placeholder until Clerk is wired in.
+const Header: FC<Props> = ({ activeItem }) => {
   const [active, setActive] = useState(false);
   const [openSideBar, setOpenSideBar] = useState(false);
   const [search, setSearch] = useState("");
   const [searchExpanded, setSearchExpanded] = useState(false);
-  const { user } = useSelector((state: any) => state.auth);
-  const { data } = useSession();
-  const [socialAuth, { isSuccess, error }] = useSocialAuthMutation();
-  const [logOut, setLogOut] = useState(false);
-  const [prevSession, setPrevSession] = useState(data);
+  const user: any = null;
   const currentYear = new Date().getFullYear();
   const router = useRouter();
 
-  useLogOutQuery(undefined, {
-    skip: !logOut,
-  });
-
-  useEffect(() => {
-    if (!user && data) {
-      socialAuth({
-        email: data?.user?.email,
-        name: data?.user?.name,
-        avatar: data?.user?.image,
-      });
-    }
-
-    if (data === null && isSuccess) {
-      toast.success("Login successful!");
-      setOpen(false);
-    }
-
-    if (error && "data" in error) {
-      const errorData = error as any;
-      toast.error(errorData.data.message);
-    }
-
-    // Only log out if session was previously present but now is null
-    if (prevSession && data === null) {
-      setLogOut(true);
-    }
-
-    setPrevSession(data);
-  }, [user, data, prevSession, isSuccess, error, socialAuth, setOpen]);
+  const handleSignInClick = () => {
+    toast("Sign-in is coming soon", { icon: "🔒" });
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -132,7 +96,7 @@ const Header: FC<Props> = ({ activeItem, setOpen, route, open, setRoute }) => {
 
           {/* Right: Actions (Search, User Profile/Auth Button) */}
           <div className="flex items-center gap-2 sm:gap-4">
-            
+
             {/* Animated Expanding Search Button (Desktop & Tablet) */}
             <div className="hidden sm:block">
               <form onSubmit={handleSearchSubmit} className="relative flex items-center">
@@ -197,10 +161,7 @@ const Header: FC<Props> = ({ activeItem, setOpen, route, open, setRoute }) => {
                 <HiOutlineUserCircle
                   size={26}
                   className="cursor-pointer text-black hover:text-brand-sage transition duration-200"
-                  onClick={() => {
-                    setRoute("Login");
-                    setOpen(true);
-                  }}
+                  onClick={handleSignInClick}
                 />
               )}
             </div>
@@ -221,10 +182,7 @@ const Header: FC<Props> = ({ activeItem, setOpen, route, open, setRoute }) => {
                 <HiOutlineUserCircle
                   size={25}
                   className="cursor-pointer text-black hover:text-brand-sage transition duration-200"
-                  onClick={() => {
-                    setRoute("Login");
-                    setOpen(true);
-                  }}
+                  onClick={handleSignInClick}
                 />
               )}
               <button
@@ -296,8 +254,7 @@ const Header: FC<Props> = ({ activeItem, setOpen, route, open, setRoute }) => {
                 <button
                   onClick={() => {
                     setOpenSideBar(false);
-                    setRoute("Login");
-                    setOpen(true);
+                    handleSignInClick();
                   }}
                   className="w-full bg-black hover:bg-brand-sage text-white transition duration-200 py-3.5 rounded-2xl font-bold text-base shadow-md"
                 >
@@ -312,7 +269,7 @@ const Header: FC<Props> = ({ activeItem, setOpen, route, open, setRoute }) => {
 
       {/* Floating Bottom Mobile Capsule Menubar (<768px) - Independent Viewport Fixed Portal */}
       <div className="min-[768px]:hidden fixed bottom-4 left-1/2 -translate-x-1/2 !z-[99999] pointer-events-auto bg-black/95 backdrop-blur-md p-1.5 rounded-full shadow-2xl flex items-center gap-1.5 border border-white/10 select-none">
-        
+
         {/* Home */}
         {activeItem === 0 ? (
           <Link
@@ -390,19 +347,6 @@ const Header: FC<Props> = ({ activeItem, setOpen, route, open, setRoute }) => {
         )}
 
       </div>
-
-      {/* Modals for Auth */}
-      {route === "Login" && open && (
-        <CustomeModal open={open} setOpen={setOpen} setRoute={setRoute} activeItem={activeItem} component={Login} />
-      )}
-
-      {route === "Sign-up" && open && (
-        <CustomeModal open={open} setOpen={setOpen} setRoute={setRoute} activeItem={activeItem} component={SignUp} />
-      )}
-
-      {route === "Verification" && open && (
-        <CustomeModal open={open} setOpen={setOpen} setRoute={setRoute} activeItem={activeItem} component={Verification} />
-      )}
     </>
   );
 };

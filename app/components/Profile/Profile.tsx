@@ -1,11 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React, { FC, useState, useEffect } from "react";
+import toast from "react-hot-toast";
 import SidebarProfile from "./SidebarProfile";
-import { useLogOutQuery } from "@/redux/features/auth/authApi";
-import { signOut } from "next-auth/react";
 import ProfileInfo from "./ProfileInfo";
-import ChangePassword from "./ChangePassword";
 import CourseCard from "../Course/CourseCard";
 import { useGetAlllUserCoursesQuery } from "@/redux/features/courses/coursesApi";
 
@@ -19,14 +17,10 @@ const Profile: FC<Props> = ({ user }) => {
   const [avatar] = useState(null);
   const [courses, setCourses] = useState([]);
   const {data} = useGetAlllUserCoursesQuery(undefined,{});
-  const [logOut, setlogOut] = useState(false);
-  const {} = useLogOutQuery(undefined, {
-    skip: !logOut ? true : false,
-  });
 
+  // NOTE: manual-auth logout was removed here; will be replaced by Clerk's sign-out.
   const logOutHandler = async () => {
-    setlogOut(true);
-    await signOut();
+    toast("Sign-out is coming soon", { icon: "🔒" });
   };
 
   useEffect(() => {
@@ -69,12 +63,6 @@ const Profile: FC<Props> = ({ user }) => {
       {active === 1 && (
         <div className="w-full h-full  bg-transparent mt-[80px] ">
           <ProfileInfo avatar={avatar} user={user} />
-        </div>
-      )}
-
-      {active === 2 && (
-        <div className="w-full h-full  bg-transparent mt-[80px] ">
-          <ChangePassword />
         </div>
       )}
 

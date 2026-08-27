@@ -18,14 +18,6 @@ const userApi = apiSlice.injectEndpoints({
         credentials: "include" as const,
       }),
     }),
-    updatePassword: builder.mutation({
-      query: ({ oldPassword,newPassword  }) => ({
-        url: "update-user-password",
-        method: "PUT",
-        body: { oldPassword,newPassword  },
-        credentials: "include" as const,
-      }),
-    }),
     getAllUsers: builder.query({
       query: () => ({
         url: "get-users",
@@ -44,4 +36,4 @@ const userApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useUpdateAvatarMutation, useEditProfileMutation, useUpdatePasswordMutation, useGetAllUsersQuery, useDeleteUserMutation } = userApi;
+export const { useUpdateAvatarMutation, useEditProfileMutation, useGetAllUsersQuery, useDeleteUserMutation } = userApi;

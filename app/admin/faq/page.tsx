@@ -4,7 +4,6 @@
 import React from 'react'
 import AdminDashboard from '@/app/components/Admin/AdminDashboard'
 import AdminSidebar from '@/app/components/Admin/Sidebar/AdminSidebar'
-import AdminProtected from '@/app/hooks/adminProtected'
 import Heading from '@/app/utils/Heading'
 import EditFaq from '../../components/Admin/Faq/EditFaq'
 
@@ -13,7 +12,6 @@ type Props = {}
 const page = (props: Props) => {
   return (
     <div>
-      <AdminProtected>
       <Heading
         title="LearnNexus - Admin"
         description="LearnNexus is a platform that provides a wide range of courses and resources for learning and self-improvement."
@@ -28,7 +26,6 @@ const page = (props: Props) => {
         <EditFaq/>
         </div>
       </div>
-      </AdminProtected>
     </div>
   )
 }

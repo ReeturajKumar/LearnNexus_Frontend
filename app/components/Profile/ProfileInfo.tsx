@@ -2,11 +2,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Image from "next/image";
 import React, { FC, useEffect, useState } from "react";
-import avatarDefault from "../../../public/assets/avatar.webp";
 import { AiOutlineCamera } from "react-icons/ai";
 import { styles } from "@/app/styless/style";
 import { useEditProfileMutation, useUpdateAvatarMutation } from "@/redux/features/user/userApi";
-import { useAuthUser } from "@/hooks/useAuthUser";
 import toast from "react-hot-toast";
 
 type Props = {
@@ -19,7 +17,6 @@ const ProfileInfo: FC<Props> = ({ avatar, user }) => {
   const [localAvatar, setLocalAvatar] = useState(user?.avatar?.url || avatar);
   const [updateAvatar, { isSuccess, error }] = useUpdateAvatarMutation();
   const [editProfile, {isSuccess:success, error:updateError}] = useEditProfileMutation()
-  const { user: loadedUser, refetch } = useAuthUser();
 
   const imageHandler = async (e: any) => {
     const fileReader = new FileReader();
@@ -34,9 +31,6 @@ const ProfileInfo: FC<Props> = ({ avatar, user }) => {
   };
 
   useEffect(() => {
-    if (isSuccess || success) {
-      refetch(); // Fetch updated user data
-    }
     if (error) {
       console.log(error);
     }
@@ -44,13 +38,7 @@ const ProfileInfo: FC<Props> = ({ avatar, user }) => {
     if(success){
       toast.success("Profile updated successfully")
     }
-  }, [isSuccess, error, refetch, success]);
-
-  useEffect(() => {
-    if (loadedUser) {
-      setLocalAvatar(loadedUser.avatar?.url || avatarDefault);
-    }
-  }, [loadedUser, avatar]);
+  }, [isSuccess, error, success]);
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();

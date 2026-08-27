@@ -4,8 +4,6 @@ import { Source_Sans_3 } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import dynamic from "next/dynamic";
 import { Providers } from "./Provider";
-import { SessionProvider } from "next-auth/react";
-import AuthInitializer from "./components/Auth/AuthInitializer";
 
 const SocketProvider = dynamic(
   () => import("./components/Socket/SocketProvider"),
@@ -34,13 +32,10 @@ export default function RootLayout({
         className={`${sourceSans.variable} font-sans bg-white text-black antialiased selection:bg-[#8f9785] selection:text-white duration-300 min-h-screen`}
       >
         <Providers>
-          <SessionProvider>
-            <AuthInitializer />
-            {children}
-            <SocketProvider />
-            <Chatbot />
-            <Toaster position="top-center" reverseOrder={false} />
-          </SessionProvider>
+          {children}
+          <SocketProvider />
+          <Chatbot />
+          <Toaster position="top-center" reverseOrder={false} />
         </Providers>
       </body>
     </html>

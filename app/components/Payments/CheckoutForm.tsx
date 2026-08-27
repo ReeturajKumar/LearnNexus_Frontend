@@ -3,7 +3,6 @@
 "use client";
 import { styles } from "@/app/styless/style";
 import { useCreateOrderMutation } from "@/redux/features/orders/ordersApi";
-import { useLazyLoadeUserQuery } from "@/redux/features/api/apiSlice";
 import {
   LinkAuthenticationElement,
   PaymentElement,
@@ -30,7 +29,6 @@ const CheckoutForm = ({ setOpen, data,user }: Props) => {
   const [message, setMessage] = useState<any>("");
   const [createOrder, { data: orderData, error }] = useCreateOrderMutation();
   const [isLoading, setIsLoading] = useState(false);
-  const [loadUser] = useLazyLoadeUserQuery();
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();
@@ -54,7 +52,6 @@ const CheckoutForm = ({ setOpen, data,user }: Props) => {
 
   useEffect(() => {
     if (orderData) {
-      loadUser(undefined);
       socketId.emit("notification", {
         title: "New Order",
         message: `You have a new order from ${data.name}`,
@@ -68,7 +65,7 @@ const CheckoutForm = ({ setOpen, data,user }: Props) => {
         toast.error(errorMessage.data.message);
       }
     }
-  }, [orderData, error, data._id, data.name, user._id, loadUser]);
+  }, [orderData, error, data._id, data.name, user._id]);
 
   return (
     <form id="payment-form" onSubmit={handleSubmit}>

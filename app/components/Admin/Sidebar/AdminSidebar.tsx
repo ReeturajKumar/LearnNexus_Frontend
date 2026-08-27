@@ -23,7 +23,6 @@ import {
   SettingsIcon,
   ExitToAppIcon,
 } from "./Icon";
-import { useSelector } from "react-redux";
 import Link from "next/link";
 import Image from "next/image";
 import avatarDefault from '../../../../public/assets/avatar.webp'
@@ -49,8 +48,10 @@ const Item: FC<itemProps> = ({ title, to, icon, selected, setSelected }) => {
   );
 };
 
+// NOTE: manual-auth user lookup (state.auth.user) was removed here; will be
+// replaced by Clerk's current-user data.
 const AdminSidebar = () => {
-  const { user } = useSelector((state: any) => state.auth);
+  const user: any = null;
   const [logout, setLogout] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [selected, setSelected] = useState("Dashboard");
@@ -120,7 +121,7 @@ const AdminSidebar = () => {
                   alt="profile-user"
                   width={100}
                   height={100}
-                  src={user.avatar ? user.avatar.url : avatarDefault}
+                  src={user?.avatar ? user.avatar.url : avatarDefault}
                   style={{
                     cursor: "pointer",
                     borderRadius: "50%",

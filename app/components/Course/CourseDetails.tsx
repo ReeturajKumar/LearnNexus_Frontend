@@ -18,7 +18,6 @@ import { MdSupportAgent } from "react-icons/md";
 import CourseContentList from "../Course/CourseContentList";
 import { Elements } from "@stripe/react-stripe-js";
 import CheckoutForm from "../Payments/CheckoutForm";
-import { useAuthUser } from "@/hooks/useAuthUser";
 import Image from "next/image";
 import avatar from "../../../public/assets/avatar.webp";
 import toast from "react-hot-toast";
@@ -33,17 +32,15 @@ type Props = {
   setOpen:any
 };
 
+// NOTE: manual-auth user lookup (useAuthUser) was removed here; there is no
+// source of the current user until Clerk is wired in, so this always behaves
+// as "logged out".
 const CourseDetails = ({ data, stripePromise, clientSecret,setRoute,setOpen:openAuthModel }: Props) => {
-  const { user: authUser } = useAuthUser();
-  const [user, setUser] = useState<any>()
+  const [user] = useState<any>(null);
   const [open, setOpen] = useState(false);
 
   const router = useRouter();
 
-  useEffect(() => {
-    setUser(authUser);
-  }, [authUser]);
-  
 
   const discountPercentage =
     data?.estimatedPrice && data?.price

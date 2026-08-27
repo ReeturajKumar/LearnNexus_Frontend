@@ -2,7 +2,6 @@
 import Image from "next/image";
 import React, { FC } from "react";
 import avatarDefault from "../../../public/assets/avatar.webp";
-import { RiLockPasswordLine } from "react-icons/ri";
 import { SiCoursera } from "react-icons/si";
 import { AiOutlineLogout } from "react-icons/ai";
 import { MdAdminPanelSettings } from "react-icons/md";
@@ -41,19 +40,6 @@ const SidebarProfile: FC<Props> = ({
           className="rounded-full w-[30px] h-[30px] object-cover ring-2 ring-gray-300"
         />
         <h5 className={`pl-4 800px:block font-sans text-sm font-semibold ${active === 1 ? "text-white font-bold" : "text-black"}`}>My Profile</h5>
-      </div>
-
-      <div
-        className={`w-full flex items-center px-4 py-3.5 rounded-xl cursor-pointer transition-all duration-200 ${
-          active === 2 ? "bg-[#8f9785] text-white font-bold" : "bg-transparent text-black hover:bg-gray-100"
-        }`}
-        onClick={() => setActive(2)}
-      >
-        <RiLockPasswordLine
-          size={22}
-          className={`${active === 2 ? "text-white" : "text-black"}`}
-        />
-        <h5 className={`pl-4 800px:block font-sans text-sm font-semibold ${active === 2 ? "text-white font-bold" : "text-black"}`}>Change Password</h5>
       </div>
 
       <div
