@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React, { FC, useState, useEffect } from "react";
-import toast from "react-hot-toast";
+import { useClerk } from "@clerk/nextjs";
+import { useRouter } from "next/navigation";
 import SidebarProfile from "./SidebarProfile";
 import ProfileInfo from "./ProfileInfo";
 import CourseCard from "../Course/CourseCard";
@@ -17,10 +18,11 @@ const Profile: FC<Props> = ({ user }) => {
   const [avatar] = useState(null);
   const [courses, setCourses] = useState([]);
   const {data} = useGetAlllUserCoursesQuery(undefined,{});
+  const { signOut } = useClerk();
+  const router = useRouter();
 
-  // NOTE: manual-auth logout was removed here; will be replaced by Clerk's sign-out.
   const logOutHandler = async () => {
-    toast("Sign-out is coming soon", { icon: "🔒" });
+    await signOut(() => router.push("/"));
   };
 
   useEffect(() => {

@@ -6,7 +6,8 @@ import NavItem from "../components/NavItem";
 import { HiOutlineUserCircle } from "react-icons/hi";
 import { FiSearch, FiX, FiHome, FiBookOpen, FiInfo, FiShield } from "react-icons/fi";
 import Image from "next/image";
-import { Show, SignInButton, UserButton } from "@clerk/nextjs";
+import avatar from "../../public/assets/avatar.webp";
+import { Show, SignInButton, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 
 type Props = {
@@ -24,6 +25,7 @@ const Header: FC<Props> = ({ activeItem }) => {
   const [searchExpanded, setSearchExpanded] = useState(false);
   const currentYear = new Date().getFullYear();
   const router = useRouter();
+  const { user } = useUser();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -147,13 +149,15 @@ const Header: FC<Props> = ({ activeItem }) => {
                 </SignInButton>
               </Show>
               <Show when="signed-in">
-                <Link
-                  href="/profile"
-                  className={`text-sm font-semibold transition duration-200 ${activeItem === 5 ? "text-brand-sage" : "text-black hover:text-brand-sage"}`}
-                >
-                  Profile
+                <Link href="/profile" aria-label="Go to profile">
+                  <Image
+                    src={user?.imageUrl || avatar}
+                    alt="Profile"
+                    width={30}
+                    height={30}
+                    className={`cursor-pointer rounded-full w-[30px] h-[30px] object-cover ring-2 transition duration-200 ${activeItem === 5 ? "ring-brand-sage" : "ring-transparent hover:ring-brand-sage"}`}
+                  />
                 </Link>
-                <UserButton />
               </Show>
             </div>
 
@@ -168,7 +172,15 @@ const Header: FC<Props> = ({ activeItem }) => {
                 </SignInButton>
               </Show>
               <Show when="signed-in">
-                <UserButton />
+                <Link href="/profile" aria-label="Go to profile">
+                  <Image
+                    src={user?.imageUrl || avatar}
+                    alt="Profile"
+                    width={30}
+                    height={30}
+                    className="cursor-pointer rounded-full w-[30px] h-[30px] object-cover ring-1 ring-gray-300"
+                  />
+                </Link>
               </Show>
               <button
                 onClick={() => {
@@ -228,17 +240,22 @@ const Header: FC<Props> = ({ activeItem }) => {
                 </SignInButton>
               </Show>
               <Show when="signed-in">
-                <div className="flex items-center gap-3 w-full p-3 rounded-2xl bg-gray-50">
-                  <UserButton />
-                  <Link
-                    href="/profile"
-                    onClick={() => setOpenSideBar(false)}
-                    className="flex flex-col min-w-0"
-                  >
-                    <span className="text-base font-semibold text-black">My Account</span>
-                    <span className="text-xs text-brand-sage font-semibold">View Profile</span>
-                  </Link>
-                </div>
+                <Link
+                  href="/profile"
+                  onClick={() => setOpenSideBar(false)}
+                  className="flex items-center gap-3 w-full p-3 rounded-2xl bg-gray-50 hover:bg-gray-100 transition duration-200"
+                >
+                  <Image
+                    src={user?.imageUrl || avatar}
+                    alt="Profile"
+                    width={48}
+                    height={48}
+                    className="rounded-full w-[48px] h-[48px] object-cover ring-2 ring-brand-sage"
+                  />
+                  <span className="text-base font-semibold text-black truncate max-w-[200px]">
+                    {user?.fullName || user?.username || "My Account"}
+                  </span>
+                </Link>
               </Show>
               <p className="text-center text-xs text-gray-400 mt-6">&copy; {currentYear} LearnNexus.</p>
             </div>
