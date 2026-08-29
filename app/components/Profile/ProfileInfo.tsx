@@ -1,301 +1,254 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+import React, { FC } from "react";
 import Image from "next/image";
-import React, { FC, useEffect, useState, useCallback } from "react";
-import { AiOutlineCamera } from "react-icons/ai";
-import { FiUser, FiMail, FiCalendar, FiCheck, FiSave, FiX, FiZoomIn } from "react-icons/fi";
-import { useEditProfileMutation, useUpdateAvatarMutation } from "@/redux/features/user/userApi";
-import toast from "react-hot-toast";
-import Cropper from "react-easy-crop";
-import { getCroppedImg } from "@/app/utils/cropImage";
+import Link from "next/link";
+import { FiBookOpen, FiClock, FiStar, FiArrowRight } from "react-icons/fi";
+import { FaHtml5, FaDraftingCompass, FaReact, FaPlay } from "react-icons/fa";
 
 type Props = {
   avatar: string | null;
   user: any;
+  courses?: any[];
 };
 
-const ProfileInfo: FC<Props> = ({ avatar, user }) => {
-  const [name, setName] = useState(user?.name || "");
-  const [localAvatar, setLocalAvatar] = useState(user?.avatar?.url || avatar);
-  const [updateAvatar, { isSuccess: avatarSuccess, error: avatarError, isLoading: isAvatarLoading }] = useUpdateAvatarMutation();
-  const [editProfile, { isLoading: isUpdating, isSuccess: profileSuccess, error: updateError }] = useEditProfileMutation();
+// Fallback Continue Learning items (3 items for 3-column layout)
+const CONTINUE_LEARNING_ITEMS = [
+  {
+    id: "1",
+    title: "Advance UI/UX Design",
+    category: "DESIGN",
+    lessonsCompleted: 18,
+    totalLessons: 40,
+    progressPercent: 45,
+    timeLeft: "2 hours left",
+    icon: FaDraftingCompass,
+  },
+  {
+    id: "2",
+    title: "Basic Web Development",
+    category: "DEVELOPMENT",
+    lessonsCompleted: 18,
+    totalLessons: 40,
+    progressPercent: 45,
+    timeLeft: "2 hours left",
+    icon: FaHtml5,
+  },
+  {
+    id: "3",
+    title: "React & Next.js Masterclass",
+    category: "FRONTEND",
+    lessonsCompleted: 24,
+    totalLessons: 30,
+    progressPercent: 80,
+    timeLeft: "1 hour left",
+    icon: FaReact,
+  },
+];
 
-  // Image Cropper States
-  const [imageSrc, setImageSrc] = useState<string | null>(null);
-  const [crop, setCrop] = useState({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState(1);
-  const [croppedAreaPixels, setCroppedAreaPixels] = useState<any>(null);
-  const [isCropModalOpen, setIsCropModalOpen] = useState(false);
+// Fallback Recommended Courses (3 items for 3-column layout)
+const RECOMMENDED_COURSES = [
+  {
+    id: "rec-1",
+    title: "Webflow Tutorial: Build Your First Portfolio Website In a Minute",
+    instructor: "Adam Smith",
+    rating: 4.7,
+    reviewsCount: 32,
+    price: "$12.99",
+    isNew: true,
+    thumbnail: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=800&auto=format&fit=crop&q=80",
+    duration: "9:32",
+  },
+  {
+    id: "rec-2",
+    title: "Basic To Advance Design System With UX Strategies",
+    instructor: "Scott Warden",
+    rating: 4.7,
+    reviewsCount: 540,
+    price: "$49.99",
+    isNew: false,
+    thumbnail: "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&auto=format&fit=crop&q=80",
+    duration: "9:32",
+  },
+  {
+    id: "rec-3",
+    title: "Fullstack Next.js & React Developer Masterclass",
+    instructor: "Reeturaj Kumar",
+    rating: 4.9,
+    reviewsCount: 1280,
+    price: "$29.99",
+    isNew: true,
+    thumbnail: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&auto=format&fit=crop&q=80",
+    duration: "14:20",
+  },
+];
 
-  const imageHandler = async (e: any) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
-      const reader = new FileReader();
-      reader.onload = () => {
-        setImageSrc(reader.result as string);
-        setCrop({ x: 0, y: 0 });
-        setZoom(1);
-        setIsCropModalOpen(true);
-      };
-      reader.readAsDataURL(file);
-      // Reset input value so user can re-select same file if needed
-      e.target.value = "";
-    }
-  };
-
-  const onCropComplete = useCallback((_croppedArea: any, croppedAreaPixels: any) => {
-    setCroppedAreaPixels(croppedAreaPixels);
-  }, []);
-
-  const handleCropSave = async () => {
-    try {
-      if (imageSrc && croppedAreaPixels) {
-        const croppedImage = await getCroppedImg(imageSrc, croppedAreaPixels);
-        setLocalAvatar(croppedImage);
-        setIsCropModalOpen(false);
-        setImageSrc(null);
-        await updateAvatar(croppedImage);
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Error cropping image");
-    }
-  };
-
-  useEffect(() => {
-    if (avatarError) {
-      toast.error("Failed to update avatar");
-    }
-    if (avatarSuccess) {
-      toast.success("Avatar updated successfully!");
-    }
-  }, [avatarSuccess, avatarError]);
-
-  useEffect(() => {
-    if (updateError) {
-      toast.error("Failed to update profile info");
-    }
-    if (profileSuccess) {
-      toast.success("Profile updated successfully!");
-    }
-  }, [profileSuccess, updateError]);
-
-  const handleSubmit = async (e: any) => {
-    e.preventDefault();
-    if (name.trim() !== "") {
-      await editProfile({
-        name: name,
-      });
-    }
-  };
-
-  const joinedDate = user?.createdAt
-    ? new Date(user.createdAt).toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    })
-    : "N/A";
+const ProfileInfo: FC<Props> = ({ courses = [] }) => {
+  // If user has real enrolled courses, map them to continue learning format
+  const activeContinueCourses =
+    courses.length > 0
+      ? courses.slice(0, 3).map((c: any, index: number) => ({
+          id: c._id || index.toString(),
+          title: c.name || "Enrolled Course",
+          category: c.categories || c.tags || "LEARNING",
+          lessonsCompleted: c.courseData?.length ? Math.floor(c.courseData.length / 2) : 18,
+          totalLessons: c.courseData?.length || 40,
+          progressPercent: 50,
+          timeLeft: "2 hours left",
+          icon: index % 2 === 0 ? FaDraftingCompass : FaHtml5,
+        }))
+      : CONTINUE_LEARNING_ITEMS;
 
   return (
-    <div className="w-full space-y-5 font-sans">
-      <div className="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
-        <div>
-          <h2 className="text-base font-bold text-black tracking-tight">Personal Details</h2>
-          <p className="text-xs text-gray-400 font-medium">Update your photo and personal details</p>
-        </div>
-      </div>
+    <div className="w-full space-y-7 font-sans">
 
-      {/* Avatar Section */}
-      <div className="flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-xl bg-gray-50/80 border border-gray-100 mb-5">
-        <div className="relative group flex-shrink-0">
-          <Image
-            src={localAvatar}
-            alt="Avatar"
-            width={68}
-            height={68}
-            className="w-[68px] h-[68px] rounded-full object-cover ring-2 ring-white shadow-sm"
-          />
-          <input
-            type="file"
-            onChange={imageHandler}
-            className="hidden"
-            id="avatar-upload"
-            name="avatar"
-            accept="image/png, image/jpeg, image/jpg, image/webp"
-          />
-          <label
-            htmlFor="avatar-upload"
-            className="absolute bottom-0 right-0 w-6 h-6 bg-brand-sage text-white rounded-full flex justify-center items-center cursor-pointer shadow-md hover:bg-[#7a8271] transition-colors"
-            title="Change & Crop Photo"
-          >
-            <AiOutlineCamera size={13} />
-          </label>
+      {/* ── 1. Continue Learning ── */}
+      <section className="space-y-3.5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg sm:text-xl font-black text-black tracking-tight">
+            Continue Learning
+          </h2>
         </div>
 
-        <div className="space-y-0.5 text-center sm:text-left">
-          <h3 className="text-xs font-bold text-black">Profile Picture</h3>
-          <p className="text-[11px] text-gray-500 max-w-sm">
-            PNG, JPG, or WEBP under 5MB. Click camera icon to crop &amp; upload a new picture.
-          </p>
-        </div>
-      </div>
-
-      {/* Profile Edit Form */}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Full Name */}
-          <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider">
-              Full Name
-            </label>
-            <div className="relative flex items-center">
-              <FiUser className="absolute left-3 text-gray-400" size={15} />
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Enter full name"
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 text-xs font-medium text-black focus:outline-none focus:border-brand-sage focus:ring-2 focus:ring-brand-sage/20 transition-all"
-                required
-              />
-            </div>
-          </div>
-
-          {/* Email Address */}
-          <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider">
-              Email Address
-            </label>
-            <div className="relative flex items-center">
-              <FiMail className="absolute left-3 text-gray-400" size={15} />
-              <input
-                type="email"
-                value={user?.email || ""}
-                disabled
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-xs font-medium text-gray-500 cursor-not-allowed select-none"
-              />
-              <span className="absolute right-3 text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-200 text-gray-600">
-                Locked
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Account Meta Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div className="flex items-center gap-3 p-3 rounded-xl border border-gray-100 bg-gray-50/50">
-            <div className="w-7 h-7 rounded-lg bg-brand-sage/10 flex items-center justify-center text-brand-sage flex-shrink-0">
-              <FiCalendar size={14} />
-            </div>
-            <div>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">Account Created</p>
-              <p className="text-xs font-bold text-black">{joinedDate}</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 p-3 rounded-xl border border-gray-100 bg-gray-50/50">
-            <div className="w-8 h-8 rounded-lg bg-brand-sage/10 flex items-center justify-center text-brand-sage flex-shrink-0">
-              <FiCheck size={14} />
-            </div>
-            <div>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">Account Status</p>
-              <p className="text-xs font-bold text-green-600 flex items-center gap-1">
-                Active &amp; Verified
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Form Action */}
-        <div className="pt-3 border-t border-gray-100 flex justify-end">
-          <button
-            type="submit"
-            disabled={isUpdating}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#8f9785] hover:bg-[#7a8271] text-white text-xs font-bold shadow-sm transition-all duration-200 cursor-pointer disabled:opacity-50"
-          >
-            {isUpdating ? "Saving..." : "Save Changes"}
-          </button>
-        </div>
-      </form>
-
-      {/* ── Image Crop Modal ── */}
-      {isCropModalOpen && imageSrc && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-in fade-in duration-200">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <h3 className="text-sm font-bold text-black">Crop Profile Picture</h3>
-              <button
-                onClick={() => {
-                  setIsCropModalOpen(false);
-                  setImageSrc(null);
-                }}
-                className="text-gray-400 hover:text-black transition-colors p-1 rounded-lg hover:bg-gray-100"
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+          {activeContinueCourses.map((item, idx) => {
+            const IconComp = item.icon;
+            return (
+              <div
+                key={idx}
+                className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm hover:shadow-md hover:border-brand-sage/30 transition-all duration-200 flex flex-col justify-between space-y-3"
               >
-                <FiX size={18} />
-              </button>
-            </div>
+                {/* Icon + Title Header */}
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-brand-sage/10 text-brand-sage flex items-center justify-center flex-shrink-0 shadow-sm border border-brand-sage/15">
+                    <IconComp size={18} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-xs sm:text-sm font-bold text-black truncate leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">
+                      {item.category}
+                    </p>
+                  </div>
+                </div>
 
-            {/* Cropper Area */}
-            <div className="relative w-full h-72 bg-slate-900">
-              <Cropper
-                image={imageSrc}
-                crop={crop}
-                zoom={zoom}
-                aspect={1}
-                cropShape="round"
-                showGrid={false}
-                onCropChange={setCrop}
-                onZoomChange={setZoom}
-                onCropComplete={onCropComplete}
-              />
-            </div>
+                {/* Progress Bar */}
+                <div className="space-y-1.5">
+                  <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
+                    <div
+                      className="h-full bg-[#8f9785] rounded-full transition-all duration-500"
+                      style={{ width: `${item.progressPercent}%` }}
+                    />
+                  </div>
 
-            {/* Zoom Controls & Action Footer */}
-            <div className="p-5 space-y-4 bg-white">
-              {/* Zoom Slider */}
-              <div className="flex items-center gap-3">
-                <FiZoomIn size={16} className="text-gray-400 flex-shrink-0" />
-                <input
-                  type="range"
-                  min={1}
-                  max={3}
-                  step={0.05}
-                  value={zoom}
-                  onChange={(e) => setZoom(Number(e.target.value))}
-                  className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#8f9785]"
-                />
-                <span className="text-xs font-semibold text-gray-500 w-8 text-right">
-                  {Math.round(zoom * 100)}%
-                </span>
+                  {/* Meta info row */}
+                  <div className="flex items-center justify-between text-[10px] sm:text-[11px] text-gray-500 font-medium">
+                    <span className="flex items-center gap-1">
+                      <FiBookOpen size={12} className="text-gray-400" />
+                      {item.lessonsCompleted}/{item.totalLessons} Lessons
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <FiClock size={12} className="text-gray-400" />
+                      {item.timeLeft}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Action CTA Link */}
+                <div className="pt-1.5 border-t border-gray-50">
+                  <Link
+                    href={`/course-access/${item.id}`}
+                    className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold text-brand-sage hover:text-[#7a8271] transition-colors group"
+                  >
+                    Resume Course
+                    <FiArrowRight
+                      size={13}
+                      className="group-hover:translate-x-1 transition-transform"
+                    />
+                  </Link>
+                </div>
               </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsCropModalOpen(false);
-                    setImageSrc(null);
-                  }}
-                  className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCropSave}
-                  disabled={isAvatarLoading}
-                  className="px-5 py-2 rounded-xl bg-[#8f9785] hover:bg-[#7a8271] text-white text-xs font-bold shadow-sm transition-colors flex items-center gap-2 disabled:opacity-50"
-                >
-                  {isAvatarLoading ? "Uploading..." : "Apply & Save"}
-                </button>
-              </div>
-            </div>
-          </div>
+            );
+          })}
         </div>
-      )}
+      </section>
+
+      {/* ── 2. Recommended Courses For You ── */}
+      <section className="space-y-3.5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg sm:text-xl font-black text-black tracking-tight">
+            Recommended Courses For You
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+          {RECOMMENDED_COURSES.map((course) => (
+            <div
+              key={course.id}
+              className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-brand-sage/30 transition-all duration-200 group flex flex-col justify-between"
+            >
+              {/* Thumbnail Container with Video Overlay */}
+              <div className="relative aspect-video w-full overflow-hidden bg-slate-900">
+                <Image
+                  src={course.thumbnail}
+                  alt={course.title}
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-300 opacity-90"
+                />
+
+                {/* Badge */}
+                {course.isNew && (
+                  <span className="absolute top-2.5 left-2.5 bg-brand-sage text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
+                    New
+                  </span>
+                )}
+
+                {/* Play bar overlay */}
+                <div className="absolute inset-x-2.5 bottom-2.5 flex items-center justify-between text-white text-[10px] font-bold bg-black/50 backdrop-blur-md rounded-xl px-2.5 py-1 border border-white/10">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-4 h-4 rounded-full bg-white/25 flex items-center justify-center">
+                      <FaPlay size={7} className="text-white ml-0.5" />
+                    </div>
+                    <span>3:50</span>
+                  </div>
+                  {/* Progress Line */}
+                  <div className="flex-1 mx-2 bg-white/30 h-1 rounded-full overflow-hidden">
+                    <div className="bg-white h-full w-1/3 rounded-full" />
+                  </div>
+                  <span>{course.duration}</span>
+                </div>
+              </div>
+
+              {/* Card Body */}
+              <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between space-y-2.5">
+                <div className="space-y-1">
+                  <h3 className="text-xs sm:text-sm font-bold text-black leading-snug line-clamp-2 min-h-[36px] group-hover:text-brand-sage transition-colors">
+                    {course.title}
+                  </h3>
+                  <p className="text-[11px] text-gray-400 font-medium">
+                    {course.instructor}
+                  </p>
+                </div>
+
+                {/* Footer Rating & Price */}
+                <div className="flex items-center justify-between pt-2 border-t border-gray-100 mt-auto">
+                  <div className="flex items-center gap-1">
+                    <FiStar size={13} className="text-amber-500 fill-amber-500" />
+                    <span className="text-xs font-bold text-black">{course.rating}</span>
+                    <span className="text-[11px] text-gray-400">({course.reviewsCount})</span>
+                  </div>
+
+                  <span className="text-xs sm:text-sm font-extrabold text-black">
+                    {course.price}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
     </div>
   );
 };

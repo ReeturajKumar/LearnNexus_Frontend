@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import SidebarProfile from "./SidebarProfile";
 import ProfileInfo from "./ProfileInfo";
 import ProfileOverview from "./ProfileOverview";
+import ProfileSchedulePanel from "./ProfileSchedulePanel";
 import CourseCard from "../Course/CourseCard";
 import { useGetAlllUserCoursesQuery } from "@/redux/features/courses/coursesApi";
 
@@ -56,13 +57,13 @@ const Profile: FC<Props> = ({ user }) => {
       </div>
 
       {/* ── Main Content ── */}
-      <main className="flex-1 min-h-screen overflow-y-auto bg-white p-6 sm:p-8">
+      <main className="flex-1 min-h-screen overflow-y-auto bg-white p-4 sm:p-5 pt-6">
         <div className="w-full">
 
           {/* ── My Profile ── */}
           {active === 1 && (
             <div className="w-full">
-              <ProfileInfo avatar={avatar} user={user} />
+              <ProfileInfo avatar={avatar} user={user} courses={courses} />
             </div>
           )}
 
@@ -107,6 +108,11 @@ const Profile: FC<Props> = ({ user }) => {
 
         </div>
       </main>
+
+      {/* ── Right Schedule & Calendar Panel ── */}
+      <div className="hidden lg:flex flex-col flex-shrink-0">
+        <ProfileSchedulePanel />
+      </div>
 
     </div>
   );

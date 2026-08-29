@@ -9,6 +9,7 @@ import Image from "next/image";
 import avatar from "../../public/assets/avatar.webp";
 import { Show, SignInButton, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
+import { useGetMeQuery } from "@/redux/features/user/userApi";
 
 type Props = {
   open: boolean;
@@ -25,7 +26,14 @@ const Header: FC<Props> = ({ activeItem }) => {
   const [searchExpanded, setSearchExpanded] = useState(false);
   const currentYear = new Date().getFullYear();
   const router = useRouter();
-  const { user } = useUser();
+  const { user, isLoaded, isSignedIn } = useUser();
+  // Our own profile record is the source of truth for avatar/name once it
+  // exists (that's what the profile page edits), so prefer it here too —
+  // otherwise avatar/name changes never show up in the nav. Clerk's own
+  // user object is just the fallback until this loads.
+  const { data: meData } = useGetMeQuery(undefined, { skip: !isLoaded || !isSignedIn });
+  const profileAvatar = meData?.user?.avatar?.url || user?.imageUrl;
+  const profileName = meData?.user?.name || user?.fullName || user?.username;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -151,7 +159,7 @@ const Header: FC<Props> = ({ activeItem }) => {
               <Show when="signed-in">
                 <Link href="/profile" aria-label="Go to profile">
                   <Image
-                    src={user?.imageUrl || avatar}
+                    src={profileAvatar || avatar}
                     alt="Profile"
                     width={30}
                     height={30}
@@ -174,7 +182,7 @@ const Header: FC<Props> = ({ activeItem }) => {
               <Show when="signed-in">
                 <Link href="/profile" aria-label="Go to profile">
                   <Image
-                    src={user?.imageUrl || avatar}
+                    src={profileAvatar || avatar}
                     alt="Profile"
                     width={30}
                     height={30}
@@ -246,14 +254,14 @@ const Header: FC<Props> = ({ activeItem }) => {
                   className="flex items-center gap-3 w-full p-3 rounded-2xl bg-gray-50 hover:bg-gray-100 transition duration-200"
                 >
                   <Image
-                    src={user?.imageUrl || avatar}
+                    src={profileAvatar || avatar}
                     alt="Profile"
                     width={48}
                     height={48}
                     className="rounded-full w-[48px] h-[48px] object-cover ring-2 ring-brand-sage"
                   />
                   <span className="text-base font-semibold text-black truncate max-w-[200px]">
-                    {user?.fullName || user?.username || "My Account"}
+                    {profileName || "My Account"}
                   </span>
                 </Link>
               </Show>
