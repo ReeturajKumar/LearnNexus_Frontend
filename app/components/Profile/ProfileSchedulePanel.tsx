@@ -1,46 +1,27 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React, { FC, useState } from "react";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiBookOpen } from "react-icons/fi";
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 
-const TODAY_SCHEDULE = [
-  {
-    startTime: "08:30 AM",
-    endTime: "09:15 AM",
-    title: "Class 9C - Physics",
-    location: "Room 204",
-    borderAccent: "border-l-slate-700",
-    isNow: false,
-  },
-  {
-    startTime: "09:30 AM",
-    endTime: "10:15 AM",
-    title: "Class 10A - Physics",
-    location: "Room 205",
-    borderAccent: "border-l-[#8f9785]",
-    isNow: true,
-  },
-  {
-    startTime: "11:15 AM",
-    endTime: "12:00 PM",
-    title: "Class 11B - Physics",
-    location: "Lab 1",
-    borderAccent: "border-l-rose-400",
-    isNow: false,
-  },
-  {
-    startTime: "02:00 PM",
-    endTime: "02:45 PM",
-    title: "Class 12A - Physics",
-    location: "Room 206",
-    borderAccent: "border-l-amber-400",
-    isNow: false,
-  },
+// Cycled by index purely for visual variety -- not tied to any real
+// per-course color.
+const SCHEDULE_ACCENTS = [
+  "border-l-slate-700",
+  "border-l-[#8f9785]",
+  "border-l-rose-400",
+  "border-l-amber-400",
 ];
 
-const ProfileSchedulePanel: FC = () => {
+const isSameDay = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+type Props = {
+  user?: any;
+};
+
+const ProfileSchedulePanel: FC<Props> = ({ user }) => {
   // Real dynamic current date state
   const today = new Date();
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -91,6 +72,15 @@ const ProfileSchedulePanel: FC = () => {
       year === today.getFullYear()
     );
   };
+
+  // "Today's Schedule" -- real lessons this learner actually watched today
+  // (topic = course, subtopic = lesson), most-recent-first. Comes straight
+  // from recentlyWatched, which updateRecentlyWatched keeps live every
+  // time a video is opened.
+  const watchedToday: any[] = (user?.recentlyWatched || []).filter((item: any) => {
+    if (!item.watchedAt) return false;
+    return isSameDay(new Date(item.watchedAt), today);
+  });
 
   return (
     <aside className="w-[300px] flex-shrink-0 h-screen sticky top-0 border-l border-gray-100 bg-white flex flex-col font-sans overflow-y-auto p-3 space-y-3.5">
@@ -189,29 +179,42 @@ const ProfileSchedulePanel: FC = () => {
           </button>
         </div>
 
-        {/* Schedule List */}
-        <div className="space-y-1.5">
-          {TODAY_SCHEDULE.map((item, idx) => (
-            <div
-              key={idx}
-              className={`p-2.5 rounded-xl border border-gray-100 bg-gray-50/60 ${item.borderAccent} border-l-4 flex items-center justify-between transition-all hover:bg-gray-50`}
-            >
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-1.5">
-                  <h4 className="text-[11px] font-bold text-black leading-snug">{item.title}</h4>
-                  {item.isNow && (
-                    <span className="bg-[#8f9785] text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider">
-                      Now
-                    </span>
-                  )}
+        {/* Schedule List -- topic (course) + subtopic (lesson) for every
+            video watched today, or a clear empty state if none yet. */}
+        {watchedToday.length > 0 ? (
+          <div className="space-y-1.5">
+            {watchedToday.map((item: any, idx: number) => (
+              <div
+                key={`${item.courseId}-${item.contentId}`}
+                className={`p-2.5 rounded-xl border border-gray-100 bg-gray-50/60 ${SCHEDULE_ACCENTS[idx % SCHEDULE_ACCENTS.length]} border-l-4 flex items-center justify-between transition-all hover:bg-gray-50`}
+              >
+                <div className="space-y-0.5 min-w-0">
+                  <h4 className="text-[11px] font-bold text-black leading-snug truncate">
+                    {item.courseName || "Course"}
+                  </h4>
+                  <p className="text-[10px] text-gray-600 font-medium truncate">
+                    {item.lessonTitle || "Lesson"}
+                  </p>
+                  <p className="text-[9px] text-gray-400 font-medium">
+                    Watched{" "}
+                    {new Date(item.watchedAt).toLocaleTimeString("en-US", {
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
+                  </p>
                 </div>
-                <p className="text-[9px] text-gray-400 font-medium">
-                  {item.startTime} - {item.endTime} &bull; {item.location}
-                </p>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center text-center py-4 px-3 bg-gray-50/60 border border-dashed border-gray-200 rounded-xl">
+            <FiBookOpen size={16} className="text-brand-sage mb-1.5" />
+            <p className="text-[10px] font-bold text-black">No lessons completed today</p>
+            <p className="text-[9px] text-gray-400 mt-0.5">
+              Videos you watch today will show up here.
+            </p>
+          </div>
+        )}
       </div>
 
     </aside>

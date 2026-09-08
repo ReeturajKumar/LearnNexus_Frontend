@@ -6,6 +6,8 @@ import { useGetAlllUserCoursesQuery } from "@/redux/features/courses/coursesApi"
 import React, { useEffect, useState } from "react";
 import CourseCard from "../Course/CourseCard";
 import SectionSkeleton from "../Loader/SectionSkeleton";
+import Link from "next/link";
+import { FiArrowRight } from "react-icons/fi";
 
 type Props = {};
 
@@ -94,34 +96,6 @@ const fallbackCourses = [
     estimatedPrice: 3499,
     courseData: new Array(40).fill(null),
   },
-  {
-    _id: "fallback-7",
-    name: "Cybersecurity & Ethical Hacking Masterclass 2026",
-    subTag: "Security & Hacking",
-    subHeading: "Learn network security, penetration testing, vulnerability assessment & defense strategy.",
-    thumbnail: {
-      url: "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800&auto=format&fit=crop&q=80",
-    },
-    ratings: 4.8,
-    purchased: 740,
-    price: 450,
-    estimatedPrice: 1799,
-    courseData: new Array(35).fill(null),
-  },
-  {
-    _id: "fallback-8",
-    name: "iOS & Android Mobile App Development with React Native",
-    subTag: "Cross-Platform Mobile",
-    subHeading: "Build native iOS & Android applications from a single codebase using React Native & Expo.",
-    thumbnail: {
-      url: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800&auto=format&fit=crop&q=80",
-    },
-    ratings: 4.9,
-    purchased: 1290,
-    price: 499,
-    estimatedPrice: 1999,
-    courseData: new Array(38).fill(null),
-  },
 ];
 
 const Courses = (props: Props) => {
@@ -141,21 +115,32 @@ const Courses = (props: Props) => {
   }
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-3 max-[360px]:px-2.5 sm:px-6 lg:px-8 mt-6 sm:mt-14 pt-4 sm:pt-8 pb-2 sm:pb-4">
-      {/* Section Header */}
-      <div className="w-full mb-3 text-left">
-        <h2 className="text-xl max-[360px]:text-lg sm:text-3xl lg:text-4xl font-extrabold text-black tracking-tight leading-tight">
-          Explore Popular <span className="text-brand-sage">Courses</span>
-        </h2>
-        <p className="text-xs sm:text-base text-gray-600 font-medium mt-0.5 leading-normal">
-          Choose from top-rated programs designed to accelerate your career.
-        </p>
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 font-sans select-none">
+      
+      {/* Section Header with View All Link */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div>
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-black tracking-tight leading-tight">
+            Explore Popular <span className="text-[#8f9785]">Courses</span>
+          </h2>
+          <p className="text-xs sm:text-sm text-gray-500 font-medium mt-0.5">
+            Choose from top-rated programs designed to accelerate your career.
+          </p>
+        </div>
+
+        <Link
+          href="/courses"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#8f9785] hover:text-[#7a8271] transition-colors group flex-shrink-0"
+        >
+          View All Courses
+          <FiArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
+        </Link>
       </div>
 
-      {/* Course Cards Grid (1 column on mobile, 2 on tablet 768px+, 3 on desktop 1000px+) */}
-      <div className="grid grid-cols-1 min-[768px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+      {/* Responsive Course Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 items-stretch">
         {courses &&
-          courses.slice(0, 6).map((item: any, index: number) => (
+          courses.slice(0, 8).map((item: any, index: number) => (
             <CourseCard key={item._id || index} item={item} />
           ))}
       </div>

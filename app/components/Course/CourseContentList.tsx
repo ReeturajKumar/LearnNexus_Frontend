@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { FC, useState } from 'react';
-import { BiSolidChevronDown, BiSolidChevronUp } from 'react-icons/bi';
-import { MdOutlineOndemandVideo } from 'react-icons/md';
+import React, { FC, useState } from "react";
+import { BiSolidChevronDown, BiSolidChevronUp } from "react-icons/bi";
+import { FaCheckCircle, FaPlayCircle, FaRegCircle } from "react-icons/fa";
 
 type Props = {
   data: any;
@@ -12,68 +12,125 @@ type Props = {
 };
 
 const CourseContentList: FC<Props> = (props) => {
-  const [visibleSection, setVisibleSection] = useState<Set<string>>(new Set<string>());
+  const [collapsedSections, setCollapsedSections] = useState<Set<string>>(new Set());
 
-  // Sanitize data to ensure videoLength is a number
-  const sanitizedData = props.data?.map((item: any) => ({
-    ...item,
-    videoLength: Number(item.videoLength || 0),
-  })) || [];
+  const sanitizedData =
+    props.data?.map((item: any) => ({
+      ...item,
+      videoLength: Number(item.videoLength || 0),
+    })) || [];
 
-  const videoSections: string[] = [...new Set<string>(sanitizedData.map((item: any) => item.videoSection))];
+  const videoSections: string[] = [
+    ...new Set<string>(sanitizedData.map((item: any) => item.videoSection || "Module Content")),
+  ];
 
   let totalCount: number = 0;
 
   const toggleSection = (section: string) => {
-    const newVisibleSection = new Set(visibleSection);
-    if (newVisibleSection.has(section)) {
-      newVisibleSection.delete(section);
+    const newCollapsed = new Set(collapsedSections);
+    if (newCollapsed.has(section)) {
+      newCollapsed.delete(section);
     } else {
-      newVisibleSection.add(section);
+      newCollapsed.add(section);
     }
-    setVisibleSection(newVisibleSection);
+    setCollapsedSections(newCollapsed);
   };
 
   return (
-    <div className={`mt-6 w-full ${props.isDemo ? 'ml-[-30px] sticky top-24 left-0 z-30' : ''}`}>
+    <div className="w-full space-y-4 font-sans select-none">
       {videoSections.map((section: string, sectionIndex: number) => {
-        const isSectionVisible = visibleSection.has(section);
-        const sectionVideos: any[] = sanitizedData.filter((item: any) => item.videoSection === section);
+        const isCollapsed = collapsedSections.has(section);
+        const sectionVideos: any[] = sanitizedData.filter(
+          (item: any) => (item.videoSection || "Module Content") === section
+        );
         const sectionVideoCount: number = sectionVideos.length;
-        const sectionVideolength: number = sectionVideos.reduce((totalLength: number, item: any) => totalLength + item.videoLength, 0);
         const sectionStartIndex: number = totalCount;
         totalCount += sectionVideoCount;
-        const sectionContentHours: number = sectionVideolength / 60;
 
         return (
-          <div key={section} className="rounded-xl border border-gray-200 bg-white ml-4 mb-4 overflow-hidden font-sans">
-            <div className="w-full flex items-center justify-between p-4 bg-gray-50 border-b border-gray-200">
-              <h2 className="text-lg font-bold text-black">{section}</h2>
-              <button className="cursor-pointer text-black" onClick={() => toggleSection(section)}>
-                {isSectionVisible ? <BiSolidChevronUp size={20} /> : <BiSolidChevronDown size={20} />}
+          <div
+            key={section}
+            className="bg-white rounded-2xl border border-gray-200/80 p-4 space-y-3 shadow-xs"
+          >
+            {/* Module Title Header */}
+            <div
+              className="flex items-start justify-between cursor-pointer"
+              onClick={() => toggleSection(section)}
+            >
+              <div className="space-y-0.5 min-w-0 pr-2">
+                <h3 className="text-sm font-black text-gray-900 tracking-tight">
+                  Module {sectionIndex + 1}: {section}
+                </h3>
+                <p className="text-[11px] text-gray-500 font-medium leading-normal">
+                  {sectionVideoCount} lesson{sectionVideoCount !== 1 ? "s" : ""}
+                </p>
+              </div>
+              <button className="text-gray-400 hover:text-black transition-colors pt-0.5 flex-shrink-0">
+                {!isCollapsed ? (
+                  <BiSolidChevronUp size={16} />
+                ) : (
+                  <BiSolidChevronDown size={16} />
+                )}
               </button>
             </div>
-            <div className="px-4 py-2 text-sm text-[#474545] font-medium border-b border-gray-100">
-              {sectionVideoCount} Lessons
-            </div>
-            {isSectionVisible && (
-              <div className="w-full divide-y divide-gray-100">
+
+            {/* Lesson Rows Playlist */}
+            {!isCollapsed && (
+              <div className="space-y-1.5 pt-1">
                 {sectionVideos.map((item: any, index: number) => {
                   const videoIndex: number = sectionStartIndex + index;
-                  const contentLength: number = item.videoLength / 60;
+                  const isActive = videoIndex === props.activeVideo;
+                  const isCompleted =
+                    props.activeVideo !== undefined && videoIndex < props.activeVideo;
+
+                  // videoLength is stored as a whole number of minutes - no
+                  // seconds precision exists, so format as "Xh Ym" / "Ym"
+                  // rather than fabricating a fake "MM:SS" timestamp.
+                  const totalMinutes = Math.max(0, Math.round(item.videoLength || 0));
+                  const formattedLength =
+                    totalMinutes <= 0
+                      ? "—"
+                      : totalMinutes >= 60
+                      ? `${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}m`
+                      : `${totalMinutes}m`;
 
                   return (
                     <div
-                      className={`w-full flex items-center gap-4 p-4 transition-all cursor-pointer hover:bg-gray-50 ${
-                        videoIndex === props.activeVideo ? 'bg-[#8f9785]/15 font-bold' : ''
+                      key={item._id || index}
+                      onClick={() =>
+                        props.isDemo ? null : props?.setActiveVideo(videoIndex)
+                      }
+                      className={`w-full flex items-center justify-between p-2.5 px-3 rounded-xl transition-all cursor-pointer text-xs font-semibold ${
+                        isCompleted
+                          ? "bg-emerald-50/70 text-emerald-900 border border-emerald-200/60"
+                          : isActive
+                          ? "bg-[#8f9785]/15 text-[#8f9785] border border-[#8f9785]/30 font-bold"
+                          : "bg-gray-50/60 hover:bg-gray-100 text-gray-700 border border-transparent"
                       }`}
-                      key={item._id}
-                      onClick={() => (props.isDemo ? null : props?.setActiveVideo(videoIndex))}
                     >
-                      <MdOutlineOndemandVideo size={25} className="text-[#8f9785]" />
-                      <div>
-                        <h1 className="text-base font-semibold text-black">{item.title}</h1>
+                      <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                        {isCompleted ? (
+                          <FaCheckCircle className="text-emerald-600 flex-shrink-0" size={14} />
+                        ) : isActive ? (
+                          <FaPlayCircle className="text-[#8f9785] flex-shrink-0 animate-pulse" size={14} />
+                        ) : (
+                          <FaRegCircle className="text-gray-400 flex-shrink-0" size={13} />
+                        )}
+
+                        <span className="truncate">{item.title}</span>
                       </div>
+
+                      <span
+                        className={`text-[11px] font-medium flex-shrink-0 px-2 py-0.5 rounded-full ${
+                          isCompleted
+                            ? "bg-emerald-100/80 text-emerald-800"
+                            : isActive
+                            ? "bg-white text-[#8f9785] shadow-xs"
+                            : "bg-gray-200/60 text-gray-600"
+                        }`}
+                      >
+                        {formattedLength}
+                      </span>
                     </div>
                   );
                 })}
@@ -87,3 +144,5 @@ const CourseContentList: FC<Props> = (props) => {
 };
 
 export default CourseContentList;
+
+

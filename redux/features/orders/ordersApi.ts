@@ -18,11 +18,13 @@ const ordersApi = apiSlice.injectEndpoints({
       }),
     }),
 
+    // amount is derived server-side from the course's real price -- see
+    // newPayment in orderController.ts. Only courseId is sent here.
     createPaymentIntent: builder.mutation({
-      query: (amount) => ({
+      query: (courseId: string) => ({
         url: "payment",
         method: "POST",
-        body: { amount },
+        body: { courseId },
         credentials: "include" as const,
       }),
     }),

@@ -3,6 +3,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 import React, { FC, useState } from "react";
+import axios from "axios";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import KeyboardArrowDownOutlinedIcon from "@mui/icons-material/KeyboardArrowDownOutlined";
 import { styles } from "@/app/styless/style";
@@ -34,6 +35,52 @@ const CourseContent: FC<Props> = ({
   const [activeSection, setActiveSection] = useState(1);
   const handleSubmit = (e: any) => {
     e.preventDefault();
+  };
+
+  // Video file upload: goes to the local uploads/ folder in dev, S3 in
+  // production (see server/utils/storage.ts) - the endpoint returns a
+  // direct playable URL, which we drop straight into videoUrl.
+  const [videoUploadProgress, setVideoUploadProgress] = useState<
+    Record<number, number>
+  >({});
+  const [videoUploading, setVideoUploading] = useState<Record<number, boolean>>(
+    {}
+  );
+
+  const handleVideoFileUpload = async (index: number, file: File) => {
+    setVideoUploading((prev) => ({ ...prev, [index]: true }));
+    setVideoUploadProgress((prev) => ({ ...prev, [index]: 0 }));
+    try {
+      const formData = new FormData();
+      formData.append("video", file);
+
+      const token = await (window as any).Clerk?.session?.getToken();
+
+      const res = await axios.post(
+        `${process.env.NEXT_PUBLIC_SERVER_URI}upload-video`,
+        formData,
+        {
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+          onUploadProgress: (event) => {
+            const percent = event.total
+              ? Math.round((event.loaded * 100) / event.total)
+              : 0;
+            setVideoUploadProgress((prev) => ({ ...prev, [index]: percent }));
+          },
+        }
+      );
+
+      const updatedData = [...courseContentData];
+      updatedData[index].videoUrl = res.data.url;
+      setCourseContentData(updatedData);
+      toast.success("Video uploaded successfully");
+    } catch (error: any) {
+      toast.error(
+        error?.response?.data?.message || "Video upload failed"
+      );
+    } finally {
+      setVideoUploading((prev) => ({ ...prev, [index]: false }));
+    }
   };
 
   const handleCollapseToggle = (index: number) => {
@@ -238,7 +285,28 @@ const CourseContent: FC<Props> = ({
                     </div>
 
                     <div className="mb-3">
-                      <label className={styles.label}>Video Url</label>
+                      <label className={styles.label}>Video</label>
+                      <input
+                        type="file"
+                        accept="video/*"
+                        className={`${styles.input} !h-min py-2`}
+                        disabled={videoUploading[index]}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleVideoFileUpload(index, file);
+                        }}
+                      />
+                      {videoUploading[index] && (
+                        <p className="text-white text-sm mt-1">
+                          Uploading... {videoUploadProgress[index] ?? 0}%
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="mb-3">
+                      <label className={styles.label}>
+                        Video Url (auto-filled after upload, or paste one manually)
+                      </label>
                       <input
                         type="text"
                         placeholder="https://www.youtube.com/"

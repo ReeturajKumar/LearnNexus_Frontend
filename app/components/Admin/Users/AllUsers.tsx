@@ -7,7 +7,7 @@ import { Box, Button, Modal } from "@mui/material";
 import { AiOutlineDelete, AiOutlineMail } from "react-icons/ai";
 import { format } from "timeago.js";
 import Loader from "@/app/components/Loader/Loader";
-import { useDeleteUserMutation, useGetAllUsersQuery } from "@/redux/features/user/userApi";
+import { useDeleteUserMutation, useGetAllUsersQuery, useUpdateUserRoleMutation } from "@/redux/features/user/userApi";
 import { styles } from "@/app/styless/style";
 import toast from "react-hot-toast";
 
@@ -15,17 +15,37 @@ type Props = {
   isTeam: boolean;
 };
 
+const ROLE_OPTIONS = ["learner", "educator", "admin"];
+
 const AllUsers: FC<Props> = ({ isTeam }) => {
   const { isLoading, data,refetch } = useGetAllUsersQuery({});
     const [open, setOpen] = useState(false);
     const [usereId, setUsereId] = useState("");
     const [deleteUser,{isSuccess,error}] = useDeleteUserMutation({});
+    const [updateUserRole, { isSuccess: isRoleUpdateSuccess, error: roleUpdateError }] = useUpdateUserRoleMutation();
 
   const columns = [
     { field: "id", headerName: "ID", flex: 0.5 },
     { field: "name", headerName: "Name", flex: 0.2 },
     { field: "email", headerName: "Email", flex: 0.5 },
-    { field: "role", headerName: "Role", flex: 0.2 },
+    {
+      field: "role",
+      headerName: "Role",
+      flex: 0.25,
+      renderCell: (params: any) => (
+        <select
+          value={params.row.role}
+          onChange={(e) => updateUserRole({ id: params.row.id, role: e.target.value })}
+          className="bg-transparent text-white text-sm capitalize border border-white/20 rounded px-1 py-1 cursor-pointer outline-none"
+        >
+          {ROLE_OPTIONS.map((role) => (
+            <option key={role} value={role} className="text-black">
+              {role}
+            </option>
+          ))}
+        </select>
+      ),
+    },
     { field: "courses", headerName: "Purchased Courses", flex: 0.4 },
     { field: "created_at", headerName: "Joined At", flex: 0.5 },
     {
@@ -69,7 +89,8 @@ const AllUsers: FC<Props> = ({ isTeam }) => {
   const rows: any = [];
 
   if (isTeam) {
-    const newData = data?.users?.filter((user: any) => user.role === "admin");
+    // "Team" = staff, i.e. everyone above a learner.
+    const newData = data?.users?.filter((user: any) => user.role === "admin" || user.role === "educator");
     newData?.map((user: any) => {
       rows.push({
         id: user._id,
@@ -107,6 +128,19 @@ const AllUsers: FC<Props> = ({ isTeam }) => {
       }
     }
   }, [isSuccess, error, refetch]);
+
+  useEffect(() => {
+    if (isRoleUpdateSuccess) {
+      refetch();
+      toast.success("Role updated successfully");
+    }
+    if (roleUpdateError) {
+      if ("data" in roleUpdateError) {
+        const errorData = roleUpdateError as any;
+        toast.error(errorData.data.message);
+      }
+    }
+  }, [isRoleUpdateSuccess, roleUpdateError, refetch]);
 
   const handleDelete = () => {
     const id = usereId;

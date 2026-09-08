@@ -36,7 +36,7 @@ const AllInvoices = ({isDashboard}: Props) => {
           userName: user?.name || "Unknown",
           userEmail: user?.email || "N/A",
           title: course?.name || "N/A",
-          price: course?.price ? `$${course.price}` : "N/A",
+          price: course?.price ? `₹${course.price}` : "N/A",
         };
       });
       setOrderData(temp);
@@ -86,7 +86,7 @@ const AllInvoices = ({isDashboard}: Props) => {
       userName: "John Doe",
       userEmail: "2CtX5@example.com",
       title: "React",
-      price: "$100",
+      price: "₹100",
       created_at: "1 day ago",
     }           
   ]

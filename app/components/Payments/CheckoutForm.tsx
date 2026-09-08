@@ -10,9 +10,10 @@ import {
   useStripe,
 } from "@stripe/react-stripe-js";
 import React, { useEffect, useState } from "react";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import socketIo from "socket.io-client";
+import "../Loader/loader.css";
 const ENDPOINT = process.env.NEXT_PUBLIC_SOCKET_SERVER_URI || "";
 const socketId = socketIo(ENDPOINT,{
   transports: ["websocket"],});
@@ -26,9 +27,15 @@ type Props = {
 const CheckoutForm = ({ setOpen, data,user }: Props) => {
   const stripe = useStripe();
   const elements = useElements();
+  const router = useRouter();
   const [message, setMessage] = useState<any>("");
   const [createOrder, { data: orderData, error }] = useCreateOrderMutation();
   const [isLoading, setIsLoading] = useState(false);
+  // Payment already succeeded with Stripe at this point -- we're just
+  // waiting on our own createOrder + the redirect. Swaps the form out for a
+  // themed "finishing up" screen instead of leaving a gap with nothing on
+  // it while that happens.
+  const [isEnrolling, setIsEnrolling] = useState(false);
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();
@@ -46,6 +53,7 @@ const CheckoutForm = ({ setOpen, data,user }: Props) => {
       setIsLoading(false);
     } else if (paymentIntent && paymentIntent.status === "succeeded") {
       setIsLoading(false);
+      setIsEnrolling(true);
       createOrder({ courseId: data._id, payment_info: paymentIntent });
     }
   };
@@ -57,15 +65,40 @@ const CheckoutForm = ({ setOpen, data,user }: Props) => {
         message: `You have a new order from ${data.name}`,
         userId: user._id,
       });
-      redirect(`/course-access/${data._id}`);
+      // router.push, not next/navigation's redirect() -- redirect() is
+      // meant for Server Components/Server Actions, and calling it here (a
+      // Client Component) triggered a full page reload instead of a soft
+      // client-side transition, which is what showed up as a blank white
+      // flash on the old course page before course-access finished loading.
+      router.push(`/course-access/${data._id}`);
     }
     if (error) {
+      setIsEnrolling(false);
       if ("data" in error) {
         const errorMessage = error as any;
         toast.error(errorMessage.data.message);
       }
     }
-  }, [orderData, error, data._id, data.name, user._id]);
+  }, [orderData, error, data._id, data.name, user._id, router]);
+
+  if (isEnrolling) {
+    return (
+      <div className="w-full flex flex-col items-center justify-center gap-5 py-10 font-sans text-center">
+        <div className="loader-brand">
+          <div className="loader-ring" />
+        </div>
+        <div className="space-y-1.5">
+          <h3 className="text-sm font-bold text-gray-900">Payment received!</h3>
+          <p className="text-xs text-gray-500 font-medium max-w-[240px] mx-auto">
+            Setting up your access to {data?.name || "the course"}…
+          </p>
+        </div>
+        <div className="loader-progress">
+          <span className="loader-progress-bar" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form id="payment-form" onSubmit={handleSubmit}>

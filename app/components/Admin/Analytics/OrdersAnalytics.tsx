@@ -69,7 +69,7 @@ const OrdersAnalytics = ({ isDashboard }: Props) => {
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
                 <YAxis yAxisId="left" label={{ value: "Orders", angle: -90, position: "insideLeft" }} />
-                <YAxis yAxisId="right" orientation="right" label={{ value: "Sales ($)", angle: -90, position: "insideRight" }} />
+                <YAxis yAxisId="right" orientation="right" label={{ value: "Sales (₹)", angle: -90, position: "insideRight" }} />
                 <Tooltip />
                 <Legend />
                 

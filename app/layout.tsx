@@ -51,7 +51,40 @@ export default function RootLayout({
           <SocketProvider />
           <Chatbot />
           <OnboardingModal />
-          <Toaster position="top-center" reverseOrder={false} />
+          {/* Themed to match the app's own card language (white, rounded-2xl,
+              hairline border, soft shadow, brand-sage/red accents) instead
+              of react-hot-toast's generic default look. */}
+          <Toaster
+            position="top-center"
+            reverseOrder={false}
+            toastOptions={{
+              duration: 3500,
+              style: {
+                background: "#ffffff",
+                color: "#000000",
+                border: "1px solid #f3f4f6",
+                borderRadius: "16px",
+                boxShadow:
+                  "0 4px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.08)",
+                padding: "10px 16px",
+                fontFamily: "var(--font-SourceSans), 'Source Sans Pro', sans-serif",
+                fontSize: "13px",
+                fontWeight: 600,
+                maxWidth: "380px",
+              },
+              success: {
+                iconTheme: { primary: "#8f9785", secondary: "#ffffff" },
+                style: { border: "1px solid rgba(143, 151, 133, 0.3)" },
+              },
+              error: {
+                iconTheme: { primary: "#ef4444", secondary: "#ffffff" },
+                style: { border: "1px solid rgba(239, 68, 68, 0.2)" },
+              },
+              loading: {
+                iconTheme: { primary: "#8f9785", secondary: "#ffffff" },
+              },
+            }}
+          />
           </Providers>
         </ClerkProvider>
       </body>
