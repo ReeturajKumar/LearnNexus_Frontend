@@ -1,14 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
-
-
-* {
+/* Scoped to the widget. A global * reset here would also reset the page
+   this chatbot is embedded in. */
+.chatbot,
+.chatbot *,
+.chat-window,
+.chat-window * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-}
-
-body {
-  font-family: 'Nunito', sans-serif;
 }
 
 /* Chatbot Container */
@@ -17,17 +15,7 @@ body {
   bottom: 20px;
   right: 20px;
   z-index: 1000;
-  font-family: 'Nunito', sans-serif;
-}
-
-/* Floating Animation */
-@keyframes moveUpDown {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+  font-family: var(--font-SourceSans), 'Source Sans Pro', sans-serif;
 }
 
 /* Chat Button Styles */
@@ -39,9 +27,8 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.08);
   transition: background-color 0.3s;
-  animation: none;
 }
 
 .chat-button img {
@@ -49,19 +36,16 @@ body {
   height: 48px;
 }
 
-.chat-button:hover {
-  transform: scale(1.1);
-}
-
-/* Chat Window Base Styles */
+/* Chat Window Base Styles (Light Theme Default) */
 .chat-window {
   position: fixed;
   bottom: 30px;
   right: 30px;
   width: 320px;
   height: 500px;
-  border-radius: 10px;
-  box-shadow: 0 8 16px rgba(0, 0, 0, 0.2);
+  border-radius: 16px;
+  /* The unit was missing here, which voided the whole declaration. */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.08);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -69,8 +53,8 @@ body {
   transition: transform 0.3s ease, opacity 0.3s ease;
   transform: scale(1);
   opacity: 1;
-  background-color: #101826;
-  color: #ffffff;
+  background-color: #ffffff;
+  color: #000000;
 }
 
 /* Chat Header */
@@ -78,10 +62,10 @@ body {
   display: flex;
   align-items: center;
   padding: 12px;
-  background: linear-gradient(to right, #3b82f6, #8b5cf6);
+  background: var(--color-brand-sage);
   color: #ffffff;
-  border-top-left-radius: 10px;
-  border-top-right-radius: 10px;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
 }
 
 .chat-header img {
@@ -111,7 +95,10 @@ body {
   flex-grow: 1;
   padding: 12px;
   overflow-y: auto;
-  background-color: #1a1a2e;
+  /* Setting only overflow-y makes the browser treat overflow-x as auto, so
+     one wide code block would scroll the whole conversation sideways. */
+  overflow-x: hidden;
+  background-color: #ffffff;
 }
 
 .message {
@@ -131,6 +118,7 @@ body {
 .avatar {
   width: 30px;
   height: 30px;
+  flex-shrink: 0;
   border-radius: 50%;
   margin: 0 8px;
 }
@@ -138,103 +126,159 @@ body {
 /* Chat Bubble Styles */
 .chat-bubble {
   max-width: 70%;
+  /* A flex item will not shrink below its content by default, and a code
+     block is very wide, so without this the bubble stretches past its
+     max-width and the first characters end up outside the window. */
+  min-width: 0;
   padding: 10px 15px;
-  border-radius: 15px;
+  border-radius: 16px;
   font-size: 14px;
   line-height: 1.4;
   word-break: break-word;
   text-align: left;
 }
 
-/* Code Block Wrapper */
-.code-block-wrapper {
-  overflow-x: auto;
-  max-width: 100%;
-  border-radius: 0.5rem;
-  padding: 0.75rem;
-  margin-top: 0.5rem;
+/* Content inside a bubble. The reset above stripped list and heading
+   spacing, so everything the messages actually use is set back here. */
+.chat-bubble p + p,
+.chat-bubble p + ul,
+.chat-bubble ul + p {
+  margin-top: 8px;
 }
 
-/* Code Header */
+/* Room for the marker so wrapped lines indent under the text. */
+.chat-bubble ul {
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.chat-bubble ol {
+  padding-left: 20px;
+  list-style: decimal;
+}
+
+.chat-bubble li {
+  margin: 3px 0;
+}
+
+/* Short snippets inside a sentence. Scoped to text elements so it never
+   touches the <code> the highlighter renders inside a fenced block. */
+.chat-bubble p code,
+.chat-bubble li code,
+.chat-bubble h4 code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.08);
+  font-family: Consolas, Monaco, monospace;
+  font-size: 0.9em;
+}
+
+.chat-bubble .msg-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.chat-bubble strong {
+  font-weight: 700;
+}
+
+/* Course listing. All courses share one bubble, so each entry needs its own
+   spacing and a rule between them. */
+.course-item {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.course-thumb {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+/* Code block. The wrapper clips to its rounded corners and the scroll sits
+   on the <pre>, so a long line slides under a header that stays put. */
+.code-block-wrapper {
+  max-width: 100%;
+  margin: 10px 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f9fafb;
+}
+
 .code-header {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  background: #2d3748; /* Tailwind's bg-gray-800 */
-  color: #f8fafc;
-  padding: 4px 12px;
-  border-top-right-radius: 12px;
-  border-top-left-radius: 0;
-  font-size: 12px;
-  font-weight: bold;
-  z-index: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-/* Code Header Button */
-.code-header button {
-  background: #2d3748;
-  border: none;
-  color: #f8fafc;
-  cursor: pointer;
+  gap: 12px;
+  padding: 6px 12px;
+  background: #f3f4f6;
+  color: var(--text-secondary);
   font-size: 12px;
+}
+
+.code-header .language-label {
+  letter-spacing: 0.04em;
+}
+
+.code-header button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
   font-weight: bold;
+  white-space: nowrap;
+  opacity: 0.75;
 }
 
-/* Code Block */
-.chat-bubble.bot .code-block-wrapper {
-  overflow-x: auto;              /* Enable horizontal moveing */
-  padding: 0;                    /* Remove default padding if needed */
-  margin-top: 0.5rem;
-  max-width: 100%;
+.code-header button:hover {
+  opacity: 1;
 }
 
-.chat-bubble.bot .code-block-wrapper pre {
+.code-block-wrapper pre {
   margin: 0;
-  white-space: pre;             /* Prevent wrapping */
-  background: transparent;      /* Remove black bg */
-  color: inherit;               /* Inherit text color from chat bubble */
-  font-size: 14px;
-  padding: 0.75rem;
+  padding: 12px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+  white-space: pre;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
-/* Code block text color */
-.chat-bubble.bot .code-block-wrapper pre code {
-  color: #f0f0f0;
-}
-
-/* X-axis movebar for Code Block */
-.chat-bubble.bot .code-block-wrapper::-webkit-scrollbar {
+.code-block-wrapper pre::-webkit-scrollbar {
+  display: block;
   height: 8px;
 }
 
-.chat-bubble.bot .code-block-wrapper::-webkit-scrollbar-track {
-  background: #f1f1f1;
+.code-block-wrapper pre::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.chat-bubble.bot .code-block-wrapper::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
+.code-block-wrapper pre::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
   border-radius: 4px;
-}
-
-.chat-bubble.bot .code-block-wrapper::-webkit-scrollbar-thumb:hover {
-  background: #888888;
 }
 
 
 /* Chat Bubble Colors */
 .chat-bubble.user {
-  background-color: #4b5563; /* Tailwind's bg-gray-600 */
-  color: #f3f4f6;            /* Tailwind's text-gray-200 */
+  /* sage.dark, not the brand sage: white on #8f9785 is only 3:1, which
+     fails AA for 14px body text. One shade down clears it at 5.6:1. */
+  background-color: #636a5b;
+  color: #ffffff;
   border-top-right-radius: 0;
 }
 
 .chat-bubble.bot {
-  background-color: #2b2b3c;
-  color: #f0f0f0;
+  background-color: #f3f4f6; /* gray-100, same as the app's cards */
+  color: var(--color-brand-charcoal);
   border-top-left-radius: 0;
   position: relative;
 }
@@ -244,26 +288,30 @@ body {
   display: flex;
   align-items: center;
   padding: 10px;
-  border-top: 1px solid #e0e0e0;
-  background-color: #1e1e2f;
+  border-top: 1px solid #e5e7eb;
+  background-color: #ffffff;
 }
 
 .input-area input {
   flex-grow: 1;
   padding: 10px;
   font-size: 14px;
-  border: 1px solid #444444;
-  border-radius: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 9999px;
   outline: none;
-  background-color: #2c2c3d;
-  color: #ffffff;
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.input-area input:focus {
+  border-color: var(--color-brand-sage);
 }
 
 .input-area button {
-  background: linear-gradient(to right, #3b82f6, #8b5cf6);
+  background: var(--color-brand-sage);
   color: #ffffff;
   border: none;
-  border-radius: 20px;
+  border-radius: 9999px;
   padding: 10px 15px;
   margin-left: 8px;
   cursor: pointer;
@@ -271,33 +319,29 @@ body {
 }
 
 .input-area button:hover {
-  background: linear-gradient(to right, #2563eb, #7c3aed);
+  background: var(--color-brand-sage-dark);
 }
 
-/* movebar Styling */
+/* Scrollbar Styling */
 .messages::-webkit-scrollbar {
   width: 8px;
 }
 
-.messages::-webkit-movebar-track {
-  background: #1a1a2e;
+.messages::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.messages::-webkit-movebar-thumb {
-  background: #444c5e;
+.messages::-webkit-scrollbar-thumb {
+  background: #e5e7eb;
   border-radius: 4px;
 }
 
-.messages::-webkit-movebar-thumb:hover {
-  background: #5c6370;
+.messages::-webkit-scrollbar-thumb:hover {
+  background: #d1d5db;
 }
 
 /* Responsive Adjustments */
 @media (max-width: 768px) {
-  .chat-button {
-    display: none !important;
-  }
-
   .chat-window {
     width: 90%;
     height: 500px;
@@ -337,22 +381,4 @@ body {
     width: 35px;
     height: 35px;
   }
-}
-
-/* X-Axis Code Block movebar */
-.code-block-wrapper::-webkit-scrollbar {
-  height: 8px;
-}
-
-.chat-bubble.bot .code-block-wrapper::-webkit-movebar-track {
-  background: #1a1a2e;
-}
-
-.chat-bubble.bot .code-block-wrapper::-webkit-movebar-thumb {
-  background: #444c5e;
-  border-radius: 4px;
-}
-
-.chat-bubble.bot .code-block-wrapper::-webkit-movebar-thumb:hover {
-  background: #5c6370;
 }
