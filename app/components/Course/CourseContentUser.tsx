@@ -13,7 +13,7 @@ import {
 } from "@/redux/features/courses/coursesApi";
 import { useUpdateRecentlyWatchedMutation } from "@/redux/features/user/userApi";
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Heading from "@/app/utils/Heading";
 import Loader from "../Loader/Loader";
 import CourseContentSidebar from "./CourseContentSidebar";
@@ -37,7 +37,6 @@ import {
   FiLayers,
   FiFileText,
   FiShare2,
-  FiGlobe,
   FiSidebar,
   FiMessageSquare,
   FiFilter,
@@ -89,6 +88,17 @@ const TABS = [
 
 const CourseContentUser = ({ id, user }: Props) => {
   const router = useRouter();
+
+  // CourseCard/CourseDetails link here with ?title=&category=&tags= so the
+  // toolbar and page metadata have something real to show before the
+  // course-details fetch below resolves -- same pattern CourseDetailsPage
+  // uses for /course/:id. Real fetched data (course.*) always wins once
+  // it's in; these are just the instant fallback while it's still loading.
+  const searchParams = useSearchParams();
+  const titleParam = searchParams?.get("title") || "";
+  const categoryParam = searchParams?.get("category") || "";
+  const tagsParam = searchParams?.get("tags") || "";
+
   const {
     data: contentData,
     isLoading,
@@ -108,7 +118,6 @@ const CourseContentUser = ({ id, user }: Props) => {
   const [isBioExpanded, setIsBioExpanded] = useState(false);
   const [showProgressCard, setShowProgressCard] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [showScheduleBox, setShowScheduleBox] = useState(true);
   const [isOverviewDescExpanded, setIsOverviewDescExpanded] = useState(false);
 
   const [qaSearchQuery, setQaSearchQuery] = useState("");
@@ -385,12 +394,19 @@ const CourseContentUser = ({ id, user }: Props) => {
     (item: any) => item._id !== id
   );
 
-  const pageTitle = course?.name
-    ? `${currentLesson?.title ? `${currentLesson.title} - ` : ""}${course.name} | LearnNexus`
+  const courseName = course?.name || titleParam;
+  const pageTitle = courseName
+    ? `${currentLesson?.title ? `${currentLesson.title} - ` : ""}${courseName} | LearnNexus`
     : "Course | LearnNexus";
   const pageDescription =
-    currentLesson?.description || course?.description || "Continue learning on LearnNexus.";
-  const pageTags = (course?.tags || []).join(", ");
+    currentLesson?.description ||
+    course?.description ||
+    (categoryParam
+      ? `Continue learning ${categoryParam}${courseName ? ` in "${courseName}"` : ""} on LearnNexus.`
+      : "Continue learning on LearnNexus.");
+  const pageTags = course?.tags?.length
+    ? course.tags.join(", ")
+    : tagsParam.split(",").filter(Boolean).join(", ");
 
   return (
     <div className="min-h-screen bg-white font-sans text-gray-900 selection:bg-[#8f9785] selection:text-white">
@@ -399,39 +415,37 @@ const CourseContentUser = ({ id, user }: Props) => {
         <Loader />
       ) : (
         <>
-          {/* ── Dark player toolbar (replaces the normal site header on this page) ── */}
-          <div className="w-full bg-[#1c1d1f] text-white sticky top-0 z-40">
+          {/* ── Player toolbar (replaces the normal site header on this page) --
+              same layout as before, just recolored to the app's own light
+              sage/white theme instead of the dark Udemy-style bar. ── */}
+          <div className="w-full bg-white text-gray-900 border-b border-gray-200 sticky top-0 z-40">
             <div className="flex items-center justify-between gap-3 px-3 sm:px-5 h-14">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   onClick={() => router.back()}
                   aria-label="Back"
-                  className="text-white/80 hover:text-white flex-shrink-0 cursor-pointer"
+                  className="text-gray-500 hover:text-black flex-shrink-0 cursor-pointer"
                 >
                   <FiArrowLeft size={18} />
                 </button>
-                <Link href="/" className="font-extrabold text-sm tracking-tight flex-shrink-0 hidden sm:inline">
-                  LearnNexus
-                </Link>
-                <span className="text-white/25 hidden sm:inline">|</span>
-                <h1 className="text-xs sm:text-sm font-medium text-white/90 truncate">
-                  {course?.name || "Course"}
+                <h1 className="text-xs sm:text-sm font-bold text-gray-900 truncate">
+                  {courseName || "Course"}
                 </h1>
               </div>
 
               <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
                 <button
                   onClick={() => setActiveTab("reviews")}
-                  className="hidden md:flex items-center gap-1.5 text-xs font-semibold text-white/80 hover:text-white cursor-pointer"
+                  className="hidden md:flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-black cursor-pointer"
                 >
-                  <FaStar size={12} />
+                  <FaStar size={12} className="text-amber-500" />
                   <span>Leave a rating</span>
                 </button>
 
                 <div className="relative">
                   <button
                     onClick={() => setShowProgressCard(!showProgressCard)}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white border border-white/20 rounded-full px-3 py-1.5 cursor-pointer"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-gray-700 hover:text-black border border-gray-200 hover:border-gray-300 rounded-full px-3 py-1.5 cursor-pointer"
                   >
                     <FiCheckCircle size={13} />
                     <span className="hidden sm:inline">Your progress</span>
@@ -462,7 +476,7 @@ const CourseContentUser = ({ id, user }: Props) => {
 
                 <button
                   onClick={handleShare}
-                  className="flex items-center gap-1.5 text-xs font-bold bg-white text-black rounded-full px-3.5 py-1.5 hover:bg-gray-100 cursor-pointer"
+                  className="flex items-center gap-1.5 text-xs font-bold bg-[#8f9785] hover:bg-[#7a8271] text-white rounded-full px-3.5 py-1.5 transition-colors cursor-pointer"
                 >
                   <FiShare2 size={13} />
                   <span className="hidden sm:inline">Share</span>
@@ -498,7 +512,7 @@ const CourseContentUser = ({ id, user }: Props) => {
               </div>
 
               {/* Underline Tabs */}
-              <div className="flex items-center gap-6 px-4 sm:px-6 border-b border-gray-200 overflow-x-auto scrollbar-none">
+              <div className="flex items-center gap-6 px-5 sm:px-8 lg:px-10 border-b border-gray-200 overflow-x-auto scrollbar-none">
                 {TABS.map((tab) => {
                   const isActive = activeTab === tab.id;
                   return (
@@ -517,7 +531,7 @@ const CourseContentUser = ({ id, user }: Props) => {
                 })}
               </div>
 
-              <div className="px-4 sm:px-6 py-6">
+              <div className="px-5 sm:px-8 lg:px-10 py-6 sm:py-8">
 
                 {/* TAB: Overview */}
                 {activeTab === "overview" && (
@@ -548,62 +562,13 @@ const CourseContentUser = ({ id, user }: Props) => {
                           </span>
                         )}
                       </div>
-
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-600 font-medium pt-1">
-                        <div className="flex items-center gap-1.5">
-                          <FiClock size={13} className="text-gray-500" />
-                          <span>
-                            Last updated{" "}
-                            {course?.updatedAt
-                              ? new Date(course.updatedAt).toLocaleDateString("en-US", {
-                                  month: "long",
-                                  year: "numeric",
-                                })
-                              : "—"}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-1.5">
-                          <FiGlobe size={13} className="text-gray-500" />
-                          <span>English</span>
-                        </div>
-                      </div>
                     </div>
 
-                    {/* Section 2: Schedule learning time Callout Box */}
-                    {showScheduleBox && (
-                      <div className="p-4 sm:p-5 rounded-2xl border border-gray-200 bg-white flex items-start gap-4 shadow-xs">
-                        <div className="p-2.5 rounded-full bg-[#8f9785]/10 text-[#8f9785] flex-shrink-0 mt-0.5">
-                          <FiClock size={18} />
-                        </div>
-
-                        <div className="flex-1 space-y-2">
-                          <h3 className="text-sm font-bold text-gray-900">
-                            Schedule learning time
-                          </h3>
-                          <p className="text-xs text-gray-600 leading-relaxed font-normal">
-                            Learning a little each day adds up. Research shows that students who make learning a habit are more likely to reach their goals. Set time aside to learn and get reminders using your learning scheduler.
-                          </p>
-
-                          <div className="flex items-center gap-3 pt-1">
-                            <button
-                              onClick={() => toast.success("Learning schedule created!")}
-                              className="px-4 py-1.5 rounded-full border border-[#8f9785] text-[#8f9785] hover:bg-[#8f9785]/10 text-xs font-bold transition-all cursor-pointer"
-                            >
-                              Get started
-                            </button>
-                            <button
-                              onClick={() => setShowScheduleBox(false)}
-                              className="px-4 py-1.5 text-xs font-bold text-gray-600 hover:text-gray-900 transition-all cursor-pointer"
-                            >
-                              Dismiss
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Section 3: By the numbers Grid */}
+                    {/* Section 2: By the numbers Grid -- every value here
+                        comes straight off the fetched course/content data,
+                        nothing fabricated (there's no "Language" field on
+                        the Course schema, so that row is gone rather than
+                        hardcoded to a fake "English"). */}
                     <div className="pt-4 border-t border-gray-200/80">
                       <div className="grid grid-cols-1 md:grid-cols-[140px_1fr] gap-4 sm:gap-8 text-xs">
                         <h3 className="font-bold text-gray-900 text-xs uppercase tracking-wider text-gray-500">
@@ -619,10 +584,6 @@ const CourseContentUser = ({ id, user }: Props) => {
                             <div className="flex items-center justify-between sm:justify-start sm:gap-6">
                               <span className="text-gray-500 w-24">Students:</span>
                               <span className="font-semibold text-gray-900">{course?.purchased || 0}</span>
-                            </div>
-                            <div className="flex items-center justify-between sm:justify-start sm:gap-6">
-                              <span className="text-gray-500 w-24">Language:</span>
-                              <span className="font-semibold text-gray-900">English</span>
                             </div>
                           </div>
 
@@ -642,28 +603,6 @@ const CourseContentUser = ({ id, user }: Props) => {
                               </span>
                             </div>
                           </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Section 4: Certificates */}
-                    <div className="pt-4 border-t border-gray-200/80">
-                      <div className="grid grid-cols-1 md:grid-cols-[140px_1fr] gap-4 sm:gap-8 text-xs items-start">
-                        <h3 className="font-bold text-gray-900 text-xs uppercase tracking-wider text-gray-500">
-                          Certificates
-                        </h3>
-
-                        <div className="space-y-3">
-                          <p className="text-gray-700 font-medium">
-                            Get LearnNexus certificate by completing entire course
-                          </p>
-
-                          <button
-                            onClick={() => toast.success("Complete all lessons to claim your certificate!")}
-                            className="w-full sm:w-auto px-6 py-2 rounded-xl border border-[#8f9785] text-[#8f9785] hover:bg-[#8f9785]/10 text-xs font-bold transition-all cursor-pointer"
-                          >
-                            LearnNexus certificate
-                          </button>
                         </div>
                       </div>
                     </div>
@@ -1027,9 +966,9 @@ const CourseContentUser = ({ id, user }: Props) => {
                         Reviews
                       </h3>
 
-                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs">
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
                         {/* Search Bar */}
-                        <div className="flex items-center gap-2 flex-1 max-w-md">
+                        <div className="flex items-center gap-2 flex-1 max-w-sm w-full">
                           <input
                             type="text"
                             value={reviewSearchQuery}
@@ -1046,7 +985,7 @@ const CourseContentUser = ({ id, user }: Props) => {
                         </div>
 
                         {/* Filter Ratings Dropdown */}
-                        <div className="flex items-center gap-2 self-end sm:self-auto">
+                        <div className="flex items-center gap-2 flex-shrink-0">
                           <span className="font-semibold text-gray-600">Filter ratings</span>
                           <select
                             value={reviewStarFilter}
@@ -1397,77 +1336,42 @@ const QuestionCard = ({
 };
 
 const ReviewCard = ({ item }: { item: any }) => {
-  const [helpful, setHelpful] = useState<boolean | null>(null);
   const initials = getInitials(item?.user?.name);
 
   return (
-    <div className="py-5 border-b border-gray-100 last:border-b-0 space-y-2">
+    <div className="py-3 border-b border-gray-100 last:border-b-0">
       <div className="flex items-start gap-3">
         {item?.user?.avatar?.url ? (
           <Image
             src={item.user.avatar.url}
             alt={item.user.name || "Student"}
-            width={38}
-            height={38}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border border-gray-200 flex-shrink-0"
+            width={32}
+            height={32}
+            className="w-8 h-8 rounded-full object-cover border border-gray-200 flex-shrink-0"
           />
         ) : (
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gray-900 text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0 shadow-xs">
+          <div className="w-8 h-8 rounded-full bg-gray-900 text-white text-[11px] font-extrabold flex items-center justify-center flex-shrink-0 shadow-xs">
             {initials}
           </div>
         )}
 
-        <div className="space-y-1.5 flex-1 min-w-0">
-          <h4 className="text-xs sm:text-sm font-bold text-gray-900">
-            {item?.user?.name || "Anonymous Student"}
-          </h4>
-
-          <div className="flex items-center gap-2">
-            <Ratings rating={item?.rating || 5} />
-            <span className="text-[11px] text-gray-400 font-medium">
+        <div className="space-y-1 flex-1 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-xs font-bold text-gray-900">
+              {item?.user?.name || "Anonymous Student"}
+            </h4>
+            <span className="text-[10px] text-gray-400 font-medium">
               {item?.createdAt ? format(item.createdAt) : "Recently"}
             </span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <Ratings rating={item?.rating || 5} />
           </div>
 
           <p className="text-xs text-gray-700 font-normal leading-relaxed pt-0.5">
             {item?.comment}
           </p>
-
-          {/* Was this review helpful? */}
-          <div className="pt-2 space-y-1.5">
-            <span className="text-[11px] font-medium text-gray-400 block">
-              Was this review helpful?
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setHelpful(helpful === true ? null : true)}
-                className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
-                  helpful === true
-                    ? "bg-[#8f9785]/10 border-[#8f9785] text-[#8f9785]"
-                    : "border-gray-300 text-gray-600 hover:border-gray-400"
-                }`}
-              >
-                <FiThumbsUp size={13} />
-              </button>
-              <button
-                onClick={() => setHelpful(helpful === false ? null : false)}
-                className={`p-1.5 rounded-full border transition-colors cursor-pointer ${
-                  helpful === false
-                    ? "bg-red-50 border-red-300 text-red-600"
-                    : "border-gray-300 text-gray-600 hover:border-gray-400"
-                }`}
-              >
-                <FiThumbsDown size={13} />
-              </button>
-
-              <button
-                onClick={() => toast.success("Review reported to moderators")}
-                className="text-xs font-bold text-gray-600 hover:text-gray-900 underline ml-2 cursor-pointer"
-              >
-                Report
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>

@@ -64,6 +64,8 @@ const Webinars = () => {
             </div>
             <Link
               href={webinar.url}
+              target="_blank"
+              rel="noopener noreferrer"
               className="mt-3 min-[768px]:mt-4 block text-center bg-brand-sage hover:bg-sage-hover text-white font-bold font-sans px-4 py-2 sm:py-2 min-[768px]:py-2 lg:py-2.5 rounded-xl transition duration-200 text-xs sm:text-xs lg:text-sm"
             >
               Join Now

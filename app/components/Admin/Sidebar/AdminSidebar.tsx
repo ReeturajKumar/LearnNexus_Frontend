@@ -14,9 +14,7 @@ import {
   BarChartOutlinedIcon,
   MapOutlinedIcon,
   GroupsIcon,
-  OndemandVideoIcon,
   VideoCallIcon,
-  WebIcon,
   QuizIcon,
   WysiwygIcon,
   ManageHistoryIcon,
@@ -25,60 +23,107 @@ import {
 } from "./Icon";
 import Link from "next/link";
 import Image from "next/image";
-import avatarDefault from '../../../../public/assets/avatar.webp'
+import { usePathname } from "next/navigation";
+import avatarDefault from '../../../../public/assets/avatar.webp';
+import logo from "@/app/logo.png";
+import { useUser } from "@clerk/nextjs";
 
 interface itemProps {
   title: string;
   to: string;
   icon: JSX.Element;
-  selected: string;
-  setSelected: any;
+  isCollapsed?: boolean;
+  // Extra path prefixes that should also count as "on this section" - e.g.
+  // an edit-course page reached from the Live Courses list should still
+  // show Live Courses as active, since that's where the admin came from.
+  activePaths?: string[];
 }
 
-const Item: FC<itemProps> = ({ title, to, icon, selected, setSelected }) => {
+const Item: FC<itemProps> = ({ title, to, icon, isCollapsed, activePaths }) => {
+  const pathname = usePathname();
+  const active =
+    pathname === to || (activePaths?.some((path) => pathname.startsWith(path)) ?? false);
+
   return (
-    <MenuItem
-      active={selected === title}
-      onClick={() => setSelected(title)}
-      icon={icon}
-    >
-      <Typography>{title}</Typography>
+    <MenuItem active={active} icon={icon}>
+      {!isCollapsed && (
+        <Typography className="!text-[13px] !font-medium">{title}</Typography>
+      )}
       <Link href={to} />
     </MenuItem>
   );
 };
 
-// NOTE: manual-auth user lookup (state.auth.user) was removed here; will be
-// replaced by Clerk's current-user data.
 const AdminSidebar = () => {
-  const user: any = null;
+  const { user: clerkUser } = useUser();
   const [logout, setLogout] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [selected, setSelected] = useState("Dashboard");
+
+  const avatarUrl = clerkUser?.imageUrl || avatarDefault;
+  const userName = clerkUser?.fullName || clerkUser?.primaryEmailAddress?.emailAddress?.split("@")[0] || "";
+  const userRole = (clerkUser?.publicMetadata?.role as string) || "Admin";
 
   return (
     <Box
       sx={{
+        width: isCollapsed ? "68px !important" : "220px !important",
+        minWidth: isCollapsed ? "68px !important" : "220px !important",
+        transition: "width 0.25s ease !important",
+        flexShrink: 0,
+        "& .pro-sidebar": {
+          width: isCollapsed ? "68px !important" : "220px !important",
+          minWidth: isCollapsed ? "68px !important" : "220px !important",
+          transition: "width 0.25s ease !important",
+          boxShadow: "none !important",
+        },
         "& .pro-sidebar-inner": {
           background: "#ffffff !important",
           borderRight: "1px solid #e5e7eb !important",
+          boxShadow: "none !important",
         },
         "& .pro-icon-wrapper": {
           backgroundColor: "transparent !important",
+          minWidth: "30px !important",
+          width: "30px !important",
+          marginRight: isCollapsed ? "0 !important" : "10px !important",
+          transition: "none !important",
+          transform: "none !important",
+        },
+        "& .pro-icon-wrapper svg": {
+          transition: "none !important",
+          transform: "none !important",
+        },
+        "& .pro-item-content": {
+          display: isCollapsed ? "none !important" : "block !important",
         },
         "& .pro-inner-item:hover": {
           color: "#8f9785 !important",
+          backgroundColor: "rgba(143, 151, 133, 0.06) !important",
+          borderRadius: "8px",
+          transform: "none !important",
+        },
+        "& .logo-header-item .pro-inner-item:hover": {
+          backgroundColor: "transparent !important",
+          color: "inherit !important",
         },
         "& .pro-menu-item.active": {
           color: "#8f9785 !important",
+          backgroundColor: "rgba(143, 151, 133, 0.1) !important",
+          borderRadius: "8px",
         },
         "& .pro-inner-item": {
-          padding: "5px 35px 5px 20px !important",
+          padding: isCollapsed ? "3px 0 !important" : "3px 14px 3px 12px !important",
+          justifyContent: isCollapsed ? "center !important" : "flex-start !important",
           opacity: 1,
           color: "#1c1b1b !important",
+          height: "36px !important",
+          display: "flex !important",
+          alignItems: "center !important",
+          transition: "background-color 0.2s ease, color 0.2s ease !important",
+          transform: "none !important",
         },
       }}
-      className="bg-white"
+      className="bg-white shadow-none"
     >
       <ProSidebar
         collapsed={isCollapsed}
@@ -87,78 +132,54 @@ const AdminSidebar = () => {
           top: 0,
           left: 0,
           height: "100vh",
-          width: isCollapsed ? "0%" : "16%",
+          width: isCollapsed ? "68px" : "220px",
+          boxShadow: "none",
+          zIndex: 40,
         }}
       >
         <Menu iconShape="square">
           <MenuItem
             onClick={() => setIsCollapsed(!isCollapsed)}
-            icon={isCollapsed ? <ArrowForwardIosOutlinedIcon /> : undefined}
-            style={{ margin: "10px 0 20px 0"}}
+            icon={isCollapsed ? <ArrowForwardIosOutlinedIcon style={{ fontSize: "14px" }} /> : undefined}
+            style={{ margin: "6px 0 6px 0" }}
+            className="logo-header-item"
           >
             {!isCollapsed && (
               <Box
                 display="flex"
                 justifyContent="space-between"
                 alignItems="center"
-                ml="15px"
+                ml="4px"
               >
-                <Link href="/">
-                  <h3 className="text-[25px] font-sans font-bold uppercase text-[#1c1b1b] hover:text-[#8f9785] transition-colors">
-                    LearnNexus
-                  </h3>
+                <Link href="/" className="flex items-center">
+                  <Image
+                    src={logo}
+                    alt="LearnNexus"
+                    width={105}
+                    height={26}
+                    priority
+                    className="h-6 w-auto object-contain"
+                  />
                 </Link>
-                <IconButton onClick={() => setIsCollapsed(!isCollapsed)}>
-                  <ArrowBackIosOutlinedIcon className="text-[#1c1b1b]" />
+                <IconButton onClick={() => setIsCollapsed(!isCollapsed)} size="small" aria-label="Toggle sidebar">
+                  <ArrowBackIosOutlinedIcon style={{ fontSize: "14px" }} className="text-[#1c1b1b]" />
                 </IconButton>
               </Box>
             )}
           </MenuItem>
-          {!isCollapsed && (
-            <Box mb="25px">
-              <Box display="flex" justifyContent="center" alignItems="center">
-                <Image
-                  alt="profile-user"
-                  width={100}
-                  height={100}
-                  src={user?.avatar ? user.avatar.url : avatarDefault}
-                  style={{
-                    cursor: "pointer",
-                    borderRadius: "50%",
-                    border: "3px solid #8f9785",
-                  }}
-                />
-              </Box>
-              <Box textAlign="center">
-                <Typography
-                  variant="h4"
-                  className="!text-[20px] text-[#1c1b1b] font-bold"
-                  sx={{ m: "10px 0" }}
-                >
-                  {user?.name}
-                </Typography>
-                <Typography
-                  variant="h6"
-                  sx={{ m: "10px 0" }}
-                  className="!text-[16px] text-[#474545] capitalize font-medium"
-                >
-                  - {user?.role}
-                </Typography>
-              </Box>
-            </Box>
-          )}
-          <Box paddingLeft={isCollapsed ? undefined : "10%"}>
+
+          <Box paddingLeft={isCollapsed ? undefined : "5%"}>
             <Item
               title="Dashboard"
               to="/admin"
               icon={<HomeOutlinedIcon />}
-              selected={selected}
-              setSelected={setSelected}
+              isCollapsed={isCollapsed}
             />
+
             <Typography
               variant="h5"
-              className="!text-[16px] text-[#474545] capitalize !font-[600]"
-              sx={{ m: "10px 0" }}
+              className="!text-[11px] text-[#9ca3af] uppercase tracking-wider !font-[700]"
+              sx={{ m: "10px 0 2px 12px" }}
             >
               {!isCollapsed && "Data"}
             </Typography>
@@ -166,121 +187,115 @@ const AdminSidebar = () => {
               title="Users"
               to="/admin/users"
               icon={<PeopleOutlineOutlinedIcon />}
-              selected={selected}
-              setSelected={setSelected}
+              isCollapsed={isCollapsed}
             />
             <Item
               title="Invoices"
               to="/admin/invoices"
               icon={<ReceiptOutlinedIcon />}
-              selected={selected}
-              setSelected={setSelected}
+              isCollapsed={isCollapsed}
             />
+
             <Typography
               variant="h5"
-              className="!text-[16px] text-[#474545] capitalize !font-[600]"
-              sx={{ m: "10px 0" }}
+              className="!text-[11px] text-[#9ca3af] uppercase tracking-wider !font-[700]"
+              sx={{ m: "10px 0 2px 12px" }}
             >
               {!isCollapsed && "Content"}
             </Typography>
             <Item
-              title="Create Course"
-              to="/admin/create-course"
-              icon={<OndemandVideoIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-            <Item
               title="Live Courses"
               to="/admin/courses"
               icon={<VideoCallIcon />}
-              selected={selected}
-              setSelected={setSelected}
+              isCollapsed={isCollapsed}
+              activePaths={["/admin/edit-course", "/admin/create-course"]}
             />
+
             <Typography
               variant="h5"
-              className="!text-[16px] text-[#474545] capitalize !font-[600]"
-              sx={{ m: "10px 0" }}
+              className="!text-[11px] text-[#9ca3af] uppercase tracking-wider !font-[700]"
+              sx={{ m: "10px 0 2px 12px" }}
             >
               {!isCollapsed && "Customization"}
             </Typography>
             <Item
-              title="Hero"
-              to="/admin/hero"
-              icon={<WebIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-            <Item
               title="FAQ"
               to="/admin/faq"
               icon={<QuizIcon />}
-              selected={selected}
-              setSelected={setSelected}
+              isCollapsed={isCollapsed}
             />
             <Item
               title="Categories"
               to="/admin/categories"
               icon={<WysiwygIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-            <Typography
-              variant="h5"
-              className="!text-[16px] text-[#474545] capitalize !font-[600]"
-              sx={{ m: "10px 0" }}
-            >
-              {!isCollapsed && "Controllers"}
-            </Typography>
-            <Item
-              title="Manage Team"
-              to="/admin/team"
-              icon={<GroupsIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-            <Typography
-              variant="h5"
-              className="!text-[16px] text-[#474545] capitalize !font-[600]"
-              sx={{ m: "10px 0" }}
-            >
-              {!isCollapsed && "Analytics"}
-            </Typography>
-            <Item
-              title="Courses Analytics"
-              to="/admin/courses-analytics"
-              icon={<BarChartOutlinedIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-            <Item
-              title="Orders Analytics"
-              to="/admin/orders-analytics"
-              icon={<MapOutlinedIcon />}
-              selected={selected}
-              setSelected={setSelected}
-            />
-            <Item
-              title="Users Analytics"
-              to="/admin/users-analytics"
-              icon={<ManageHistoryIcon />}
-              selected={selected}
-              setSelected={setSelected}
+              isCollapsed={isCollapsed}
             />
 
             <Typography
               variant="h5"
-              className="!text-[16px] text-[#474545] capitalize !font-[600]"
-              sx={{ m: "10px 0" }}
+              className="!text-[11px] text-[#9ca3af] uppercase tracking-wider !font-[700]"
+              sx={{ m: "10px 0 2px 12px" }}
             >
-              {!isCollapsed && "Extras"}
+              {!isCollapsed && "Educators"}
+            </Typography>
+            <Item
+              title="Manage Educators"
+              to="/admin/team"
+              icon={<GroupsIcon />}
+              isCollapsed={isCollapsed}
+            />
+
+            {/* Analytics sub-items temporarily disabled -- pending redesign.
+                Re-enable by uncommenting once the new design is ready. */}
+            <Typography
+              variant="h5"
+              className="!text-[11px] text-[#9ca3af] uppercase tracking-wider !font-[700]"
+              sx={{ m: "10px 0 2px 12px" }}
+            >
+              {!isCollapsed && (
+                <span className="inline-flex items-center gap-1.5 opacity-50 cursor-not-allowed">
+                  Analytics
+                  <span className="!text-[9px] !normal-case !font-[600] tracking-normal bg-gray-200 text-gray-500 rounded px-1.5 py-0.5">
+                    Soon
+                  </span>
+                </span>
+              )}
+            </Typography>
+            {false && (
+              <>
+                <Item
+                  title="Courses Analytics"
+                  to="/admin/courses-analytics"
+                  icon={<BarChartOutlinedIcon />}
+                  isCollapsed={isCollapsed}
+                />
+                <Item
+                  title="Orders Analytics"
+                  to="/admin/orders-analytics"
+                  icon={<MapOutlinedIcon />}
+                  isCollapsed={isCollapsed}
+                />
+                <Item
+                  title="Users Analytics"
+                  to="/admin/users-analytics"
+                  icon={<ManageHistoryIcon />}
+                  isCollapsed={isCollapsed}
+                />
+              </>
+            )}
+
+            <Typography
+              variant="h5"
+              className="!text-[11px] text-[#9ca3af] uppercase tracking-wider !font-[700]"
+              sx={{ m: "10px 0 2px 12px" }}
+            >
+              {!isCollapsed && ""}
             </Typography>
             <Item
               title="Logout"
               to="/logout"
               icon={<ExitToAppIcon />}
-              selected={selected}
-              setSelected={setSelected}
+              isCollapsed={isCollapsed}
             />
           </Box>
         </Menu>

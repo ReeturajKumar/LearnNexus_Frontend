@@ -45,6 +45,13 @@ const coursesApi = apiSlice.injectEndpoints({
       }),
     }),
 
+    getAllReviews: builder.query({
+      query: () => ({
+        url: "get-reviews",
+        method: "GET",
+      }),
+    }),
+
     getCourseDetails: builder.query({
       query: (id) => ({
         url: `get-course/${id}`,
@@ -105,6 +112,7 @@ export const {
   useDeleteCourseMutation,
   useEditCourseMutation,
   useGetAlllUserCoursesQuery,
+  useGetAllReviewsQuery,
   useGetCourseDetailsQuery,
   useGetCourseContentUserQuery,
   useAddNewQuestionMutation,

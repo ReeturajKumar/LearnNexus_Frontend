@@ -20,11 +20,11 @@ type Props = {
 };
 
 const OrdersAnalytics = ({ isDashboard }: Props) => {
-  const { data, isLoading } = useGetOrderAnalyticsQuery({});
+  const { data, isLoading } = useGetOrderAnalyticsQuery("last_year");
 
   const analyticsData =
     data?.orders?.map((item: any) => ({
-      name: item?.month,
+      name: item?.name,
       orders: item?.count, // Number of orders
     })) || [];
 

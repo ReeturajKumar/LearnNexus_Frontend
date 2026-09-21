@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
-import React from 'react'
+import React, { useState } from 'react'
 import {
   BarChart,
   Bar,
@@ -18,24 +18,25 @@ import { styles } from '@/app/styless/style'
 
 type Props = {}
 
+const RANGE_OPTIONS = [
+  { value: "this_week", label: "This Week" },
+  { value: "this_month", label: "This Month" },
+  { value: "last_3_months", label: "Last 3 Months" },
+  { value: "last_6_months", label: "Last 6 Months" },
+  { value: "last_year", label: "Last Year" },
+  { value: "last_3_years", label: "Last 3 Years" },
+  { value: "last_5_years", label: "Last 5 Years" },
+];
+
 const CourseAnalytics = (props: Props) => {
-  const {data,isLoading} = useGetCoursesAnalyticsQuery({});
+  const [range, setRange] = useState("last_year");
+  const {data,isLoading} = useGetCoursesAnalyticsQuery(range);
 
-  // const analyticsData=[
-  //   {name:'Jun 2023',uv:3},
-  //   {name:'Jul 2023',uv:4},
-  //   {name:'Aug 2023',uv:5},
-  //   {name:'Sep 2023',uv:2},
-  //   {name:'Oct 2023',uv:4},
-  //   {name:'Nov 2023',uv:3},
-  //   {name:'Dec 2023',uv:5},
-  // ]
-
-  const analyticsData = Array.isArray(data?.courses) 
+  const analyticsData = Array.isArray(data?.courses)
   ? data.courses.map((item: any) => ({
-      name: item?.month,
+      name: item?.name,
       uv: item?.count,
-    })) 
+    }))
   : [];
 
 
@@ -48,13 +49,26 @@ const CourseAnalytics = (props: Props) => {
         <Loader/>
       ) : (
         <div className="h-screen">
-          <div className="mt-[50px]">
-            <h1 className={`${styles.title} px-5 !text-start`}>
-              Course Analytics
-            </h1>
-            <p className={`${styles.label} px-5`}>
-              Last 12 months analytics data{" "}
-            </p>
+          <div className="mt-[50px] flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 px-5">
+            <div>
+              <h1 className={`${styles.title} !text-start`}>
+                Course Analytics
+              </h1>
+              <p className={`${styles.label}`}>
+                {RANGE_OPTIONS.find((o) => o.value === range)?.label} analytics data{" "}
+              </p>
+            </div>
+            <select
+              value={range}
+              onChange={(e) => setRange(e.target.value)}
+              className="bg-transparent text-black dark:text-white text-sm border border-black/20 dark:border-white/20 rounded px-2 py-1.5 cursor-pointer outline-none"
+            >
+              {RANGE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value} className="text-black">
+                  {option.label}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="w-full h-[90%] flex items-center justify-center">
             <ResponsiveContainer width="90%" height="50%">

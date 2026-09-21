@@ -2,14 +2,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { styles } from "@/app/styless/style";
-import { useGetHeroDataQuery } from "@/redux/features/layout/layoutApi";
+import { useGetCategoriesQuery } from "@/redux/features/categories/categoriesApi";
 import React, { FC, useEffect, useState } from "react";
+import axios from "axios";
+import toast from "react-hot-toast";
+import { FiRefreshCw, FiTrash2 } from "react-icons/fi";
 
 type Props = {
   courseInfo: any;
   setCourseInfo: (courseInfo: any) => void;
   active: number;
   setActive: (active: number) => void;
+  hideNavButtons?: boolean;
 };
 
 const CourseInformation: FC<Props> = ({
@@ -17,20 +21,32 @@ const CourseInformation: FC<Props> = ({
   setCourseInfo,
   active,
   setActive,
+  hideNavButtons,
 }) => {
   const [dragging, setDragging] = useState(false);
 
-  const { data } = useGetHeroDataQuery("Categories", {});
+  const { data } = useGetCategoriesQuery({});
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    if (data?.layout?.categories) {
-      setCategories(data.layout.categories);
+    if (data?.categories) {
+      setCategories(data.categories);
     }
   }, [data]);
 
+  const isFormValid =
+    courseInfo.name.trim() !== "" &&
+    courseInfo.description.trim() !== "" &&
+    String(courseInfo.price).trim() !== "" &&
+    courseInfo.tags.trim() !== "" &&
+    courseInfo.categories.trim() !== "" &&
+    courseInfo.level.trim() !== "" &&
+    courseInfo.demoUrl.trim() !== "" &&
+    courseInfo.thumbnail !== "";
+
   const handleSubmit = (e: any) => {
     e.preventDefault();
+    if (!isFormValid) return;
     setActive(active + 1);
   };
 
@@ -64,6 +80,96 @@ const CourseInformation: FC<Props> = ({
     }
   };
 
+  const [demoVideoUploading, setDemoVideoUploading] = useState(false);
+  const [demoVideoUploadProgress, setDemoVideoUploadProgress] = useState(0);
+  const [demoVideoDragging, setDemoVideoDragging] = useState(false);
+
+  // Demo video is just a short trailer, not full course content, so it's
+  // capped much tighter than lecture videos. Backend enforces the same
+  // limit (see uploadCourseVideo) - this is just to fail fast client-side.
+  const MAX_DEMO_VIDEO_SIZE = 50 * 1024 * 1024; // 50MB
+
+  // Same generic upload-video endpoint used for lecture videos - returns a
+  // direct, playable URL (local uploads/ in dev, S3 in production) that we
+  // drop straight into demoUrl.
+  const handleDemoVideoUpload = async (file: File) => {
+    if (file.type !== "video/mp4") {
+      toast.error("Demo video must be in MP4 format");
+      return;
+    }
+
+    if (file.size > MAX_DEMO_VIDEO_SIZE) {
+      toast.error("Demo video must be 50MB or smaller");
+      return;
+    }
+
+    setDemoVideoUploading(true);
+    setDemoVideoUploadProgress(0);
+    try {
+      const formData = new FormData();
+      formData.append("video", file);
+      formData.append("type", "demo");
+
+      const token = await (window as any).Clerk?.session?.getToken();
+
+      const res = await axios.post(
+        `${process.env.NEXT_PUBLIC_SERVER_URI}upload-video`,
+        formData,
+        {
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+          onUploadProgress: (event) => {
+            const percent = event.total
+              ? Math.round((event.loaded * 100) / event.total)
+              : 0;
+            setDemoVideoUploadProgress(percent);
+          },
+        }
+      );
+
+      setCourseInfo({ ...courseInfo, demoUrl: res.data.url });
+      toast.success("Demo video uploaded successfully");
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "Demo video upload failed");
+    } finally {
+      setDemoVideoUploading(false);
+    }
+  };
+
+  const handleReplaceDemoVideo = (e: any) => {
+    e.preventDefault();
+    e.stopPropagation();
+    document.getElementById("demoVideoFile")?.click();
+  };
+
+  const handleRemoveDemoVideo = (e: any) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setCourseInfo({ ...courseInfo, demoUrl: "" });
+  };
+
+  const handleDemoVideoDragOver = (e: any) => {
+    e.preventDefault();
+    setDemoVideoDragging(true);
+  };
+
+  const handleDemoVideoDragLeave = (e: any) => {
+    e.preventDefault();
+    setDemoVideoDragging(false);
+  };
+
+  const handleDemoVideoDrop = (e: any) => {
+    e.preventDefault();
+    setDemoVideoDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) handleDemoVideoUpload(file);
+  };
+
+  // Only downscales images larger than this -- preserves the original aspect
+  // ratio instead of stretching everything into a fixed box, which is what
+  // was making thumbnails look distorted/blurry before.
+  const MAX_THUMBNAIL_WIDTH = 1280;
+  const MAX_THUMBNAIL_HEIGHT = 720;
+
   const resizeImage = (file: File, callback: (resizedImage: string) => void) => {
     const reader = new FileReader();
     reader.readAsDataURL(file);
@@ -71,105 +177,73 @@ const CourseInformation: FC<Props> = ({
       const img = new Image();
       img.src = event.target.result;
       img.onload = () => {
+        let { width, height } = img;
+        const scale = Math.min(MAX_THUMBNAIL_WIDTH / width, MAX_THUMBNAIL_HEIGHT / height, 1);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+
         const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        // Set canvas size to 500x300
-        canvas.width = 500;
-        canvas.height = 300;
-
-        // Draw the resized image
-        ctx.drawImage(img, 0, 0, 500, 300);
-        const resizedImage = canvas.toDataURL("image/jpeg", 0.8); // Adjust quality if needed
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, width, height);
+        const resizedImage = canvas.toDataURL("image/jpeg", 0.92);
         callback(resizedImage);
       };
     };
   };
 
   return (
-    <div className="w-[80%] m-auto mt-24">
-      <form onSubmit={handleSubmit} className={`${styles.label}`}>
-        <div>
-          <label htmlFor=""> Course Name</label>
-          <input
-            type="name"
-            required
-            value={courseInfo.name}
-            onChange={(e: any) =>
-              setCourseInfo({ ...courseInfo, name: e.target.value })
-            }
-            className={`${styles.input}`}
-            id="name"
-            placeholder="MERN Stack LMS platform using nextjs and tailwindcss"
-          />
+    <div className={`w-full ${hideNavButtons ? "" : "max-w-3xl"}`}>
+      {!hideNavButtons && (
+        <div className="mb-6">
+          <h2 className="text-lg font-bold text-[#1c1b1b]">Course Information</h2>
+          <p className="text-[11px] font-semibold text-gray-400">Basic details that describe your course</p>
         </div>
-        <br />
-        <div>
-          <label className={`${styles.label}`}>Course Description</label>
-          <textarea
-            cols={30}
-            rows={8}
-            placeholder="MERN Stack LMS platform using nextjs and tailwindcss"
-            className={`${styles.input} !h-min !py-2`}
-            value={courseInfo.description}
-            onChange={(e: any) =>
-              setCourseInfo({ ...courseInfo, description: e.target.value })
-            }
-          ></textarea>
-        </div>
-        <br />
-        <div className="w-full flex justify-between">
-          <div className="w-[45%]">
+      )}
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div>
+            <label className={`${styles.label}`} htmlFor="name">Course Name</label>
+            <input
+              type="text"
+              required
+              maxLength={50}
+              value={courseInfo.name}
+              onChange={(e: any) =>
+                setCourseInfo({ ...courseInfo, name: e.target.value })
+              }
+              className={`${styles.input}`}
+              id="name"
+              placeholder="MERN Stack LMS platform"
+            />
+          </div>
+          <div>
             <label className={`${styles.label}`}>Course Price</label>
             <input
               type="number"
               required
+              maxLength={6}
               value={courseInfo.price}
-              onChange={(e: any) =>
-                setCourseInfo({ ...courseInfo, price: e.target.value })
-              }
+              onChange={(e: any) => {
+                if (e.target.value.length <= 6) {
+                  setCourseInfo({ ...courseInfo, price: e.target.value });
+                }
+              }}
               className={`${styles.input}`}
               id="price"
               placeholder="1000"
             />
           </div>
           <div>
-            <label className={`${styles.label} w-[50%]`}>
-              Estimated Price (optional)
-            </label>
-            <input
-              type="number"
-              value={courseInfo.estimatedPrice}
-              onChange={(e: any) =>
-                setCourseInfo({ ...courseInfo, estimatedPrice: e.target.value })
-              }
-              className={`${styles.input}`}
-              id="estimatedPrice"
-              placeholder="500"
-            />
-          </div>
-        </div>
-        <br />
-        <div className="w-full flex justify-between">
-          <div className="w-[45%]">
-            <label className={`${styles.label} `}>Course Tags</label>
-            <input
-              type="text"
-              required
-              value={courseInfo.tags}
-              onChange={(e: any) =>
-                setCourseInfo({ ...courseInfo, tags: e.target.value })
-              }
-              className={`${styles.input}`}
-              id="tags"
-              placeholder="MERN Stack, Nextjs, Tailwindcss"
-            />
-          </div>
-          <div className="w-[48%]">
-            <label className={`${styles.label} w-[50%]`}>Course Categories</label>
+            <label className={`${styles.label}`}>Course Categories</label>
             <select
-              className="bg-slate-950 border border-gray-300 text-white rounded-lg block w-full p-2.5"
+              required
+              className={`${styles.input} cursor-pointer`}
               value={courseInfo.categories}
               onChange={(e: any) =>
                 setCourseInfo({ ...courseInfo, categories: e.target.value })
@@ -184,66 +258,174 @@ const CourseInformation: FC<Props> = ({
             </select>
           </div>
         </div>
-        <br />
 
-        <div className="w-full flex justify-between">
-           <div className="w-[45%]">
-             <label className={`${styles.label}`}>Course Level</label>
-             <input
-               type="text"
-               name=""
-               required
-               value={courseInfo.level}
-               onChange={(e: any) =>
-                 setCourseInfo({ ...courseInfo, level: e.target.value })
-               }
-               className={`${styles.input}`}
-               id="level"
-               placeholder="Beginner / Intermediate / Advance"
-             />
-           </div>
-           <div className="w-[48%]">
-             <label className={`${styles.label} w-[50%]`}>Demo Url</label>
-             <input
-               type="text"
-               name=""
-               value={courseInfo.demoUrl}
-               onChange={(e: any) =>
-                 setCourseInfo({ ...courseInfo, demoUrl: e.target.value })
-               }
-               className={`${styles.input}`}
-               id="demoUrl"
-               placeholder="https://www.example.com"
-             />
-           </div>
-         </div>
-        <br />
-        <br />
-        <div className="w-full">
-          <input type="file" accept="image/*" id="file" className="hidden" onChange={handleFileChange} />
-          <label
-            htmlFor="file"
-            className={`w-full min-h-[10vh] border-white p-3 border flex items-center justify-center ${
-              dragging ? "bg-blue-500" : "bg-transparent"
-            }`}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-          >
-            {courseInfo.thumbnail ? (
-              <img src={courseInfo.thumbnail} alt="Thumbnail" className="w-full max-h-full object-cover" />
-            ) : (
-              <span className="text-black font-medium">
-                Drag and drop a file here, or click to select a file
-              </span>
-            )}
-          </label>
+        <div>
+          <label className={`${styles.label}`}>Course Description</label>
+          <textarea
+            cols={30}
+            rows={4}
+            required
+            maxLength={300}
+            placeholder="MERN Stack LMS platform using nextjs and tailwindcss"
+            className={`${styles.input} !h-min !py-2`}
+            value={courseInfo.description}
+            onChange={(e: any) =>
+              setCourseInfo({ ...courseInfo, description: e.target.value })
+            }
+          ></textarea>
         </div>
-        <br />
-        <div className="w-full flex justify-end items-center">
-          <input type="submit" value="Next" className="w-full md:w-[180px] h-[45px] bg-[#8f9785] hover:bg-[#7a8271] text-white font-bold text-center rounded-xl mt-8 cursor-pointer font-sans transition-all" />
+
+        <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div>
+            <label className={`${styles.label}`}>
+              Estimated Price (optional)
+            </label>
+            <input
+              type="number"
+              maxLength={6}
+              value={courseInfo.estimatedPrice}
+              onChange={(e: any) => {
+                if (e.target.value.length <= 6) {
+                  setCourseInfo({ ...courseInfo, estimatedPrice: e.target.value });
+                }
+              }}
+              className={`${styles.input}`}
+              id="estimatedPrice"
+              placeholder="500"
+            />
+          </div>
+          <div>
+            <label className={`${styles.label}`}>Course Tags</label>
+            <input
+              type="text"
+              required
+              maxLength={50}
+              value={courseInfo.tags}
+              onChange={(e: any) =>
+                setCourseInfo({ ...courseInfo, tags: e.target.value })
+              }
+              className={`${styles.input}`}
+              id="tags"
+              placeholder="MERN Stack, Nextjs, Tailwindcss"
+            />
+          </div>
+          <div>
+            <label className={`${styles.label}`}>Course Level</label>
+            <select
+              required
+              className={`${styles.input} cursor-pointer`}
+              value={courseInfo.level}
+              onChange={(e: any) =>
+                setCourseInfo({ ...courseInfo, level: e.target.value })
+              }
+              id="level"
+            >
+              <option value="">Select Level</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advance">Advance</option>
+            </select>
+          </div>
         </div>
-        <br />
+
+        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="w-full">
+            <label className={`${styles.label} block mb-2`}>Course Thumbnail</label>
+            <input type="file" accept="image/*" id="file" className="hidden" onChange={handleFileChange} />
+            <label
+              htmlFor="file"
+              className={`w-full h-[200px] rounded-xl p-4 border-2 border-dashed flex items-center justify-center cursor-pointer transition-colors ${
+                dragging ? "border-[#8f9785] bg-[#8f9785]/5" : "border-gray-300 bg-gray-50 hover:border-[#8f9785]/60"
+              }`}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+            >
+              {courseInfo.thumbnail ? (
+                <img src={courseInfo.thumbnail} alt="Thumbnail" className="w-full h-full object-cover rounded-lg" />
+              ) : (
+                <span className="text-gray-500 font-medium text-sm text-center">
+                  Drag and drop a file here, or click to select a file
+                </span>
+              )}
+            </label>
+          </div>
+
+          <div className="w-full">
+            <label className={`${styles.label} block mb-2`}>Demo Video (MP4 only, max 50MB)</label>
+            <input
+              type="file"
+              accept="video/mp4,.mp4"
+              id="demoVideoFile"
+              className="hidden"
+              disabled={demoVideoUploading}
+              onChange={(e: any) => {
+                const file = e.target.files?.[0];
+                if (file) handleDemoVideoUpload(file);
+                e.target.value = "";
+              }}
+            />
+            <label
+              htmlFor="demoVideoFile"
+              className={`relative w-full h-[200px] rounded-xl p-4 border-2 border-dashed flex items-center justify-center transition-colors ${
+                demoVideoUploading ? "cursor-not-allowed opacity-70" : "cursor-pointer"
+              } ${
+                demoVideoDragging ? "border-[#8f9785] bg-[#8f9785]/5" : "border-gray-300 bg-gray-50 hover:border-[#8f9785]/60"
+              }`}
+              onDragOver={handleDemoVideoDragOver}
+              onDragLeave={handleDemoVideoDragLeave}
+              onDrop={handleDemoVideoDrop}
+            >
+              {demoVideoUploading ? (
+                <span className="text-gray-500 font-medium text-sm text-center">
+                  Uploading... {demoVideoUploadProgress}%
+                </span>
+              ) : courseInfo.demoUrl ? (
+                <>
+                  <video src={courseInfo.demoUrl} controls className="w-full h-full object-cover rounded-lg bg-black" />
+                  <div className="absolute top-2 right-2 flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handleReplaceDemoVideo}
+                      className="w-7 h-7 rounded-md bg-white/90 hover:bg-white text-gray-600 shadow-sm flex items-center justify-center transition-colors cursor-pointer"
+                      title="Replace video"
+                    >
+                      <FiRefreshCw size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleRemoveDemoVideo}
+                      className="w-7 h-7 rounded-md bg-white/90 hover:bg-rose-50 text-rose-500 shadow-sm flex items-center justify-center transition-colors cursor-pointer"
+                      title="Delete video"
+                    >
+                      <FiTrash2 size={13} />
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <span className="text-gray-500 font-medium text-sm text-center">
+                  Drag and drop a file here, or click to select a file
+                </span>
+              )}
+            </label>
+          </div>
+        </div>
+
+        {!hideNavButtons && (
+          <div className="w-full flex justify-end items-center pt-2">
+            <button
+              type="submit"
+              disabled={!isFormValid}
+              className={`w-full md:w-[180px] h-[45px] text-white font-bold text-center rounded-xl font-sans transition-all ${
+                isFormValid
+                  ? "bg-[#8f9785] hover:bg-[#7a8271] cursor-pointer"
+                  : "bg-gray-300 cursor-not-allowed"
+              }`}
+            >
+              Next
+            </button>
+          </div>
+        )}
       </form>
     </div>
   );

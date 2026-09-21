@@ -3,23 +3,23 @@ import { apiSlice } from "../api/apiSlice";
 const analyticsApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getCoursesAnalytics: builder.query({
-      query: () => ({
-        url: "get-courses-analytics",
+      query: (range: string = "last_year") => ({
+        url: `get-courses-analytics?range=${range}`,
         method: "GET",
         credentials: "include" as const,
       }),
     }),
 
     getUsersAnalytics: builder.query({
-      query: () => ({
-        url: "get-users-analytics",
+      query: (range: string = "last_year") => ({
+        url: `get-users-analytics?range=${range}`,
         method: "GET",
         credentials: "include" as const,
       }),
     }),
     getOrderAnalytics: builder.query({
-      query: () => ({
-        url: "get-orders-analytics",
+      query: (range: string = "last_year") => ({
+        url: `get-orders-analytics?range=${range}`,
         method: "GET",
         credentials: "include" as const,
       }),

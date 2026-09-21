@@ -9,12 +9,18 @@ import CourseContent from "./CourseContent";
 import CoursePreview from "./CoursePreview";
 import { useCreateCourseMutation, useEditCourseMutation, useGetAllCoursesQuery } from "@/redux/features/courses/coursesApi";
 import toast from "react-hot-toast";
-import { redirect } from "next/navigation";
+import { redirect, usePathname, useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import Heading from "@/app/utils/Heading";
+import { FiChevronRight } from "react-icons/fi";
 type Props = {
   id:string
 };
 
 const EditCourse = ({id}: Props) => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const [editCourse, {isSuccess,error}] = useEditCourseMutation();
 
@@ -25,7 +31,24 @@ const EditCourse = ({id}: Props) => {
 
 
     const editCourseData = data && data?.courses.find((course: any) => course._id === id);
-    console.log(editCourseData);
+
+  // Keeps the URL's cosmetic ?title=&category=&tags= query params matching
+  // the loaded course, without another navigation/remount - the id (not
+  // these params) is what actually drives the lookup above.
+  useEffect(() => {
+    if (!editCourseData) return;
+    const expected = new URLSearchParams({
+      title: editCourseData.name || "",
+      category: editCourseData.categories || "",
+      tags: Array.isArray(editCourseData.tags)
+        ? editCourseData.tags.join(", ")
+        : editCourseData.tags || "",
+    }).toString();
+
+    if (searchParams.toString() !== expected) {
+      router.replace(`${pathname}?${expected}`);
+    }
+  }, [editCourseData, pathname, router, searchParams]);
 
   useEffect(() => {
     if (isSuccess) {
@@ -53,14 +76,32 @@ const EditCourse = ({id}: Props) => {
         categories: editCourseData.categories,
         price: editCourseData.price,
         estimatedPrice: editCourseData.estimatedPrice,
-        tags: editCourseData.tags,
+        tags: Array.isArray(editCourseData.tags)
+          ? editCourseData.tags.join(", ")
+          : editCourseData.tags || "",
         level: editCourseData.level,
         demoUrl: editCourseData.demoUrl,
         thumbnail: editCourseData?.thumbnail?.url,
       });
-      setBenefits(editCourseData.benefits);
-      setprereqisites(editCourseData.prereqisites);
-      setCourseContentData(editCourseData.courseData);
+      // Stored benefits/prerequisites are just { title } - no id, but
+      // CourseData keys its list items by id, so generate one per item here.
+      setBenefits(
+        (editCourseData.benefits || []).map((benefit: any, index: number) => ({
+          id: Date.now() + index,
+          title: benefit.title,
+        }))
+      );
+      setprereqisites(
+        (editCourseData.prereqisites || []).map((prerequisite: any, index: number) => ({
+          id: Date.now() + index + 1000,
+          title: prerequisite.title,
+        }))
+      );
+      // RTK Query freezes cached response objects in dev to catch accidental
+      // mutation - courseData's nested links arrays need to be genuinely
+      // extensible (handleAddLink pushes into them), so deep-clone instead
+      // of handing the frozen cache data straight to state.
+      setCourseContentData(structuredClone(editCourseData.courseData || []));
     }
   },[editCourseData])
 
@@ -128,7 +169,10 @@ const [prereqisites, setprereqisites] = useState([{ id: Date.now(), title: "" }]
       categories: courseInfo.categories,
       price: courseInfo.price,
       estimatedPrice: courseInfo.estimatedPrice,
-      tags: courseInfo.tags,
+      tags: courseInfo.tags
+        .split(",")
+        .map((tag: string) => tag.trim())
+        .filter(Boolean),
       level: courseInfo.level,
       demoUrl: courseInfo.demoUrl,
       thumbnail: courseInfo.thumbnail,
@@ -148,49 +192,71 @@ const [prereqisites, setprereqisites] = useState([{ id: Date.now(), title: "" }]
   };
 
   return (
-    <div className="w-full flex min-h-screen">
-      <div className="w-[80%]">
-        {active === 0 && (
-          <CourseInformation
-            courseInfo={courseInfo}
-            setCourseInfo={setCourseInfo}
-            active={active}
-            setActive={setActive}
-          />
-        )}
+    <div className="w-full min-h-screen bg-white relative">
+      <Heading
+        title={`Edit Course${editCourseData?.name ? ` - ${editCourseData.name}` : ""} | LearnNexus Admin`}
+        description="LearnNexus is a platform that provides a wide range of courses and resources for learning and self-improvement."
+        keywords="Programming,MERN,Redux,React,Nextjs,Machine learning,Data science"
+      />
 
-        {active === 1 && (
-          <CourseData
-            benefits={benefits}
-            setBenefits={setBenefits}
-            prereqisites={prereqisites}
-            setprereqisites={setprereqisites}
-            active={active}
-            setActive={setActive}
-          />
-        )}
-
-        {active === 2 && (
-          <CourseContent
-            active={active}
-            setActive={setActive}
-            courseContentData={courseContentData}
-            setCourseContentData={setCourseContentData}
-            handleSubmit={handleSubmit}
-          />
-        )}
-
-        {active === 3 && (
-          <CoursePreview
-            active={active}
-            setActive={setActive}
-            courseData={courseData}
-            handleCourseCreate={handleCourseCreate} isEdit={true}          />
-        )}
+      <div className="px-3 sm:px-4 pt-3 flex items-center gap-1.5 text-xs font-semibold text-gray-500">
+        <Link href="/admin/courses" className="hover:text-[#8f9785] transition-colors">
+          Live Courses
+        </Link>
+        <FiChevronRight size={13} className="text-gray-400" />
+        <span className="text-[#1c1b1b] truncate max-w-[240px]">
+          {editCourseData?.name ? `Edit: ${editCourseData.name}` : "Edit Course"}
+        </span>
       </div>
 
-      <div className="w-[20%] mt-[100px] h-screen fixed z-[-1] top-18 right-0">
-        <CourseOptions active={active} setActive={setActive} />
+      <div className="w-full px-3 sm:px-4 pt-3 pb-8 grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-6 items-start">
+        <div className="min-w-0">
+          {active === 0 && (
+            <CourseInformation
+              courseInfo={courseInfo}
+              setCourseInfo={setCourseInfo}
+              active={active}
+              setActive={setActive}
+            />
+          )}
+
+          {active === 1 && (
+            <CourseData
+              benefits={benefits}
+              setBenefits={setBenefits}
+              prereqisites={prereqisites}
+              setprereqisites={setprereqisites}
+              active={active}
+              setActive={setActive}
+            />
+          )}
+
+          {active === 2 && (
+            <CourseContent
+              active={active}
+              setActive={setActive}
+              courseContentData={courseContentData}
+              setCourseContentData={setCourseContentData}
+              handleSubmit={handleSubmit}
+            />
+          )}
+
+          {active === 3 && (
+            <CoursePreview
+              active={active}
+              setActive={setActive}
+              courseData={courseData}
+              handleCourseCreate={handleCourseCreate}
+              isEdit={true}
+            />
+          )}
+        </div>
+
+        <div className="hidden lg:block">
+          <div className="sticky top-3 w-[260px]">
+            <CourseOptions active={active} setActive={setActive} />
+          </div>
+        </div>
       </div>
     </div>
   );

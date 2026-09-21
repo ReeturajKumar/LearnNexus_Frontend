@@ -4,7 +4,7 @@ import React from "react";
 
 type Props = {
   item: {
-    avatar: StaticImageData;
+    avatar: StaticImageData | string;
     name: string;
     handle?: string;
     location?: string;
@@ -27,7 +27,7 @@ const ReviewsCard = ({ item }: Props) => {
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <Image
-              src={item.avatar}
+              src={item.avatar || "/assets/avatar.webp"}
               width={48}
               height={48}
               className="rounded-full w-10 h-10 sm:w-11 sm:h-11 object-cover ring-2 ring-brand-sage/30 shrink-0"

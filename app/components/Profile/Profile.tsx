@@ -55,6 +55,16 @@ const Profile: FC<Props> = ({ user }) => {
   // educators) instead.
   const isLearner = user?.role === "learner";
 
+  // All Courses / My Lists / Wishlist / Archived (ids 2/3/4/6) are the same
+  // enrollment-driven, learner-only concepts -- SidebarProfile already
+  // hides their buttons for admin/educator, but a stale/typed-in ?tab=
+  // could still land here directly. Bounce back to My Profile instead of
+  // rendering an enrollment tab that has nothing real to show.
+  useEffect(() => {
+    if (!isLearner && active !== 1) setActive(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLearner, active]);
+
   const logOutHandler = async () => {
     await signOut(() => router.push("/"));
   };

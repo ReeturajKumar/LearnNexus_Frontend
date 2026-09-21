@@ -2,8 +2,6 @@
 "use client";
 import React, { FC } from "react";
 import CoursePlayer from "../../../utils/CoursePlayer";
-import { styles } from "@/app/styless/style";
-import Ratings from "@/app/utils/Ratings";
 import { IoMdCheckmark } from "react-icons/io";
 type Props = {
   active: number;
@@ -11,6 +9,7 @@ type Props = {
   courseData: any;
   handleCourseCreate: any;
   isEdit?: boolean;
+  hideNavButtons?: boolean;
 };
 
 const CoursePreview: FC<Props> = ({
@@ -19,14 +18,23 @@ const CoursePreview: FC<Props> = ({
   courseData,
   handleCourseCreate,
   isEdit,
+  hideNavButtons,
 
 }) => {
-  const discountPercentage =
-    ((courseData?.estimatedPrice - courseData?.price) /
-      courseData?.estimatedPrice) *
-    100;
+  // Only a genuine discount (estimated price strictly above the selling
+  // price) counts - anything else (equal, reversed, or missing estimated
+  // price) has no valid % off to show, and the result is clamped to
+  // 0-100 so a bad price combo can never render something like "428% off".
+  const hasDiscount =
+    courseData?.estimatedPrice > 0 &&
+    courseData?.price >= 0 &&
+    courseData.estimatedPrice > courseData.price;
 
-  const discountPercentagePrice = discountPercentage.toFixed(0);
+  const discountPercentage = hasDiscount
+    ? ((courseData.estimatedPrice - courseData.price) / courseData.estimatedPrice) * 100
+    : 0;
+
+  const discountPercentagePrice = Math.min(100, Math.max(0, discountPercentage)).toFixed(0);
 
   const prevButton = () => {
     setActive(active - 1);
@@ -36,144 +44,117 @@ const CoursePreview: FC<Props> = ({
     handleCourseCreate();
   };
 
-  console.log(courseData);
-
   return (
-    <div className="w-[90%] m-auto py-5 mb-5">
-      <div className="w-full relative">
-        <div className="w-full mt-10">
-          <CoursePlayer
-            videoUrl={courseData?.demoUrl}
-            title={courseData?.title}
-          />
-        </div>
-        <div className="flex items-center">
-          <h1 className="pt-5 text-[25px]">
-            {courseData?.price === 0 ? "Free" : "₹" + courseData?.price}
-          </h1>
-          <h5 className="pl-3 text-[20px] mt-2 line-through opacity-80">
-            ₹{courseData?.estimatedPrice}
-          </h5>
-
-          <h4 className="pl-4 pt-4 text-[22px]">
-            {discountPercentagePrice} % off
-          </h4>
-        </div>
-
-        <div className="flex items-center">
-  {courseData?.price === 0 ? (
-    <div
-      className={`${styles.button} !w-[180px] my-3 font-poppins !bg-green-600 cursor-pointer`}
-      onClick={() => {
-        // Replace this with your actual free enrollment logic
-        console.log("Enroll in free course:", courseData?._id);
-        // handleFreeEnroll(courseData?._id);
-      }}
-    >
-      Go to Course
-    </div>
-  ) : (
-    <div
-      className={`${styles.button} !w-[180px] my-3 font-poppins !bg-[crimson] cursor-pointer`}
-      onClick={() => {
-        // Replace this with your paid checkout logic
-        console.log("Proceed to checkout:", courseData?._id);
-        // handlePaidCheckout(courseData?._id);
-      }}
-    >
-      Buy Now ₹{courseData?.price}
-    </div>
-  )}
-</div>
-
-        <div className="flex items-center">
-          <input
-            type="text"
-            name=""
-            id=""
-            placeholder="Discount Code"
-            className={`${styles.input} 1500px:!w-[50%] 1100px:!w-[60%] ml-3 !mt-0`}
-          />
-          <div
-            className={`${styles.button} !w-[120px] my-3 ml-4 font-poppins  cursor-not-allowed`}
-          >
-            Apply
-          </div>
-        </div>
-        <p className="pb-1">Source Code Included</p>
-        <p className="pb-1">Full lifetime access</p>
-        <p className="pb-1">Access on mobile and desktop</p>
-        <p className="pb-1">Certificate of Completion</p>
-        <p className="pb-3 md:pb-1">Premium Support</p>
-      </div>
-      <div className="w-full">
-        <div className="w-full md:pr-5">
-          <h1 className="text-[25px] font-poppins font-[600]">
+    <div className={`${hideNavButtons ? "w-full" : "w-[90%]"} m-auto`}>
+      <div className="grid grid-cols-1 lg:grid-cols-[6fr_4fr] gap-6 items-start">
+        {/* Left column (~60%): course content */}
+        <div className="min-w-0">
+          <h1 className="text-lg font-bold text-[#1c1b1b] font-sans">
             {courseData?.name}
           </h1>
-          <div className="flex justify-between items-center pt-3">
-            <div className="flex items-center">
-              <Ratings rating={0} />
-              <h5>0 Reviews</h5>
+
+          <div className="mt-4">
+            <h2 className="text-xs sm:text-sm font-bold text-[#1c1b1b] font-sans mb-2">
+              What you will learn from this course
+            </h2>
+            <div className="space-y-1.5">
+              {courseData?.benefits?.map((benefit: any, index: number) => (
+                <div className="flex items-start gap-2" key={index}>
+                  <IoMdCheckmark className="text-[#8f9785] mt-0.5 shrink-0" size={15} />
+                  <span className="text-xs text-gray-700">{benefit.title}</span>
+                </div>
+              ))}
             </div>
-            <h5>0 Students</h5>
           </div>
-          <br />
-          <h1 className="text-[25px] font-poppins font-[600]">
-            What you will learn from this course
-          </h1>
+
+          <hr className="border-gray-100 my-4" />
+
+          <div>
+            <h2 className="text-xs sm:text-sm font-bold text-[#1c1b1b] font-sans mb-2">
+              Prerequisites for starting this course
+            </h2>
+            <div className="space-y-1.5">
+              {courseData?.prereqisites?.map((item: any, index: number) => (
+                <div className="flex items-start gap-2" key={index}>
+                  <IoMdCheckmark className="text-[#8f9785] mt-0.5 shrink-0" size={15} />
+                  <span className="text-xs text-gray-700">{item.title}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <hr className="border-gray-100 my-4" />
+
+          <div>
+            <h2 className="text-xs sm:text-sm font-bold text-[#1c1b1b] font-sans mb-1.5">Description</h2>
+            <p className="text-xs text-gray-700 whitespace-pre-line leading-relaxed">
+              {courseData?.description}
+            </p>
+          </div>
         </div>
-        {courseData?.benefits?.map((benefit: any, index: number) => (
-          <div className="flex items-center mt-3" key={index}>
-            <div className="mr-2">
-              <IoMdCheckmark className="text-[25px]" />
-            </div>
-            <h5>{benefit.title}</h5>
-          </div>
-        ))}
-        <br />
-        <br />
-        <br />
-        <h1 className="text-[25px] font-poppins font-[600]">
-          What are the Prerequisites for Starting this course ?
-        </h1>
-        {courseData?.prereqisites?.map((item: any, index: number) => (
-          <div className="flex items-center mt-3" key={index}>
-            <div className="mr-2">
-              <IoMdCheckmark className="text-[25px]" />
-            </div>
-            <h5>{item.title}</h5>
-          </div>
-        ))}
-        <br />
-        <br />
+
+        {/* Right column (~40%): video preview + purchase card */}
         <div className="w-full">
-          <h1 className="text-[25px] font-poppins font-[600]">Description</h1>
-          <p className="pt-3 text-[18px] whitespace-pre-line w-full overflow-hidden">
-            {courseData?.description}
-          </p>
+          <div className="lg:sticky lg:top-3 space-y-3">
+            <CoursePlayer
+              videoUrl={courseData?.demoUrl}
+              title={courseData?.name}
+            />
+
+            <div className="border border-gray-200 rounded-xl p-3 space-y-2.5">
+              <span className="text-[10px] font-bold uppercase tracking-wide text-gray-400">
+                Pricing preview (how students will see it)
+              </span>
+
+              <div className="flex items-center gap-2">
+                <span className="text-lg font-bold text-[#1c1b1b]">
+                  {courseData?.price === 0 ? "Free" : "₹" + courseData?.price}
+                </span>
+                {hasDiscount && (
+                  <>
+                    <span className="text-xs text-gray-400 line-through">
+                      ₹{courseData?.estimatedPrice}
+                    </span>
+                    <span className="text-xs font-bold text-[#7a8271]">
+                      {discountPercentagePrice}% off
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <hr className="border-gray-100" />
+
+              <div className="space-y-1 text-xs text-gray-600">
+                <p>Source code included</p>
+                <p>Full lifetime access</p>
+                <p>Access on mobile and desktop</p>
+                <p>Certificate of completion</p>
+                <p>Premium support</p>
+              </div>
+            </div>
+          </div>
         </div>
-        <br />
-        <br />
       </div>
-      <div className="w-full flex justify-between items-center font-sans">
-        <div
-          className="w-full md:w-[180px] h-[45px] bg-white border border-gray-300 text-center text-black rounded-xl mt-8 cursor-pointer flex items-center justify-center font-bold hover:bg-gray-100 transition-all"
-          onClick={() => prevButton()}
-        >
-          Previous
+      {!hideNavButtons && (
+        <div className="w-full flex justify-between items-center font-sans">
+          <div
+            className="w-full md:w-[180px] h-[45px] bg-white border border-gray-300 text-center text-black rounded-xl mt-8 cursor-pointer flex items-center justify-center font-bold hover:bg-gray-100 transition-all"
+            onClick={() => prevButton()}
+          >
+            Previous
+          </div>
+          <div
+            className="w-full md:w-[180px] h-[45px] bg-[#8f9785] hover:bg-[#7a8271] text-center text-white font-bold rounded-xl mt-8 cursor-pointer flex items-center justify-center transition-all"
+            onClick={() => createCourse()}
+          >
+            {
+              isEdit
+                ? "Update Course"
+                : "Create Course"
+            }
+          </div>
         </div>
-        <div
-          className="w-full md:w-[180px] h-[45px] bg-[#8f9785] hover:bg-[#7a8271] text-center text-white font-bold rounded-xl mt-8 cursor-pointer flex items-center justify-center transition-all"
-          onClick={() => createCourse()}
-        >
-          {
-            isEdit
-              ? "Update Course"
-              : "Create Course"
-          }
-        </div>
-      </div>
+      )}
     </div>
   );
 };

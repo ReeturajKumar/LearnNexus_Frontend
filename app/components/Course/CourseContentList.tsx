@@ -37,7 +37,7 @@ const CourseContentList: FC<Props> = (props) => {
   };
 
   return (
-    <div className="w-full space-y-4 font-sans select-none">
+    <div className="w-full space-y-2.5 font-sans select-none">
       {videoSections.map((section: string, sectionIndex: number) => {
         const isCollapsed = collapsedSections.has(section);
         const sectionVideos: any[] = sanitizedData.filter(
@@ -50,7 +50,7 @@ const CourseContentList: FC<Props> = (props) => {
         return (
           <div
             key={section}
-            className="bg-white rounded-2xl border border-gray-200/80 p-4 space-y-3 shadow-xs"
+            className="bg-white rounded-xl border border-gray-200/80 p-3.5 space-y-2.5"
           >
             {/* Module Title Header */}
             <div
@@ -125,7 +125,7 @@ const CourseContentList: FC<Props> = (props) => {
                           isCompleted
                             ? "bg-emerald-100/80 text-emerald-800"
                             : isActive
-                            ? "bg-white text-[#8f9785] shadow-xs"
+                            ? "bg-white text-[#8f9785] border border-[#8f9785]/20"
                             : "bg-gray-200/60 text-gray-600"
                         }`}
                       >

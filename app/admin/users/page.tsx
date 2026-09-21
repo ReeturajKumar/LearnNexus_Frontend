@@ -17,13 +17,11 @@ const page = (props: Props) => {
       description="LearnNexus is a platform that provides a wide range of courses and resources for learning and self-improvement."
       keywords="Programming,MERN,Redux,React,Nextjs,Machine learning,Data science"
     />
-    <div className='flex h-screen'>
-      <div className='1500px:w-[50%] w-1/5'>
-      <AdminSidebar/>
-      </div>
-      <div className="w-[85%]">
-      <AdminDashboard/>
-      <AllUsers isTeam={false}/>
+    <div className="flex min-h-screen bg-white">
+      <AdminSidebar />
+      <div className="flex-1 min-w-0 flex flex-col">
+        <AdminDashboard />
+        <AllUsers />
       </div>
     </div>
   </div>

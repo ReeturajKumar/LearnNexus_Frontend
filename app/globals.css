@@ -169,7 +169,7 @@ body, input, button, select, textarea {
 .animate-vertical-marquee-up {
   display: flex;
   flex-direction: column;
-  animation: vertical-marquee-up 55s linear infinite;
+  animation: vertical-marquee-up 28s linear infinite;
 }
 
 .animate-vertical-marquee-up:hover {
@@ -184,7 +184,7 @@ body, input, button, select, textarea {
 .animate-vertical-marquee-down {
   display: flex;
   flex-direction: column;
-  animation: vertical-marquee-down 55s linear infinite;
+  animation: vertical-marquee-down 28s linear infinite;
 }
 
 .animate-vertical-marquee-down:hover {

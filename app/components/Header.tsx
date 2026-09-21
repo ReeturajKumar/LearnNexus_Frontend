@@ -7,6 +7,7 @@ import { HiOutlineUserCircle } from "react-icons/hi";
 import { FiSearch, FiX, FiHome, FiBookOpen, FiInfo, FiShield } from "react-icons/fi";
 import Image from "next/image";
 import avatar from "../../public/assets/avatar.webp";
+import logo from "@/app/logo.png";
 import { Show, SignInButton, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useGetMeQuery } from "@/redux/features/user/userApi";
@@ -34,6 +35,10 @@ const Header: FC<Props> = ({ activeItem }) => {
   const { data: meData } = useGetMeQuery(undefined, { skip: !isLoaded || !isSignedIn });
   const profileAvatar = meData?.user?.avatar?.url || user?.imageUrl;
   const profileName = meData?.user?.name || user?.fullName || user?.username;
+  // Admins have no use for the learner profile dashboard behind this icon
+  // (see Profile.tsx/SidebarProfile.tsx) -- send them straight to the Admin
+  // Panel instead. Educators still land on /profile, same as learners.
+  const profileHref = meData?.user?.role === "admin" ? "/admin" : "/profile";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -84,10 +89,17 @@ const Header: FC<Props> = ({ activeItem }) => {
       >
         <div className="w-full max-w-7xl mx-auto h-[60px] flex items-center justify-between px-4 sm:px-6 lg:px-8">
 
-          {/* Left: Brand Logo & Title */}
+          {/* Left: Brand Logo */}
           <div className="flex items-center">
-            <Link href="/" className="text-xl sm:text-2xl font-extrabold tracking-tight text-black hover:text-brand-sage transition duration-200 select-none">
-              LearnNexus
+            <Link href="/" className="flex items-center select-none">
+              <Image
+                src={logo}
+                alt="LearnNexus"
+                width={95}
+                height={24}
+                priority
+                className="h-5 sm:h-6 w-auto object-contain"
+              />
             </Link>
           </div>
 
@@ -157,7 +169,7 @@ const Header: FC<Props> = ({ activeItem }) => {
                 </SignInButton>
               </Show>
               <Show when="signed-in">
-                <Link href="/profile" aria-label="Go to profile">
+                <Link href={profileHref} aria-label="Go to profile">
                   <Image
                     src={profileAvatar || avatar}
                     alt="Profile"
@@ -180,7 +192,7 @@ const Header: FC<Props> = ({ activeItem }) => {
                 </SignInButton>
               </Show>
               <Show when="signed-in">
-                <Link href="/profile" aria-label="Go to profile">
+                <Link href={profileHref} aria-label="Go to profile">
                   <Image
                     src={profileAvatar || avatar}
                     alt="Profile"
@@ -217,8 +229,14 @@ const Header: FC<Props> = ({ activeItem }) => {
             <div>
               {/* Top Bar: Logo & Close Button */}
               <div className="flex items-center justify-between pb-6 border-b border-gray-200">
-                <Link href="/" className="text-2xl font-extrabold text-black select-none" onClick={() => setOpenSideBar(false)}>
-                  LearnNexus
+                <Link href="/" className="flex items-center select-none" onClick={() => setOpenSideBar(false)}>
+                  <Image
+                    src={logo}
+                    alt="LearnNexus"
+                    width={90}
+                    height={22}
+                    className="h-5 w-auto object-contain"
+                  />
                 </Link>
                 <button
                   onClick={() => setOpenSideBar(false)}
@@ -249,7 +267,7 @@ const Header: FC<Props> = ({ activeItem }) => {
               </Show>
               <Show when="signed-in">
                 <Link
-                  href="/profile"
+                  href={profileHref}
                   onClick={() => setOpenSideBar(false)}
                   className="flex items-center gap-3 w-full p-3 rounded-2xl bg-gray-50 hover:bg-gray-100 transition duration-200"
                 >

@@ -27,12 +27,17 @@ type Props = {
 // ids are not renumbered on removal (5 and 7 were Certifications/Learning
 // Tools) so old ?tab= links and any saved state don't silently jump to a
 // different tab than intended.
+//
+// All Courses / My Lists / Wishlist / Archived are enrollment-driven
+// concepts -- they only mean anything for a learner (see the same
+// reasoning in Profile.tsx's `isLearner` gate). `learnerOnly` marks the
+// ones hidden for admin/educator accounts, leaving just My Profile.
 const navItems = [
-  { id: 1,  label: "My Profile",      icon: FiUser     },
-  { id: 2,  label: "All Courses",     icon: FiBookOpen },
-  { id: 3,  label: "My Lists",        icon: FiList     },
-  { id: 4,  label: "Wishlist",        icon: FiHeart    },
-  { id: 6,  label: "Archived",        icon: FiArchive  },
+  { id: 1,  label: "My Profile",      icon: FiUser,     learnerOnly: false },
+  { id: 2,  label: "All Courses",     icon: FiBookOpen, learnerOnly: true  },
+  { id: 3,  label: "My Lists",        icon: FiList,     learnerOnly: true  },
+  { id: 4,  label: "Wishlist",        icon: FiHeart,    learnerOnly: true  },
+  { id: 6,  label: "Archived",        icon: FiArchive,  learnerOnly: true  },
 ];
 
 
@@ -46,6 +51,8 @@ const SidebarProfile: FC<Props> = ({
   const avatarSrc = user?.avatar?.url || avatar || avatarDefault;
   // Collapsed (icon rail) by default; expands to show labels on toggle.
   const [isCollapsed, setIsCollapsed] = useState(true);
+  const isLearner = user?.role === "learner";
+  const visibleNavItems = navItems.filter((item) => !item.learnerOnly || isLearner);
 
   const navItemClass = (isActive: boolean) =>
     `flex items-center rounded-xl cursor-pointer transition-all duration-200 group border ${
@@ -104,7 +111,7 @@ const SidebarProfile: FC<Props> = ({
         }`}
       >
 
-        {navItems.map(({ id, label, icon: Icon }) => {
+        {visibleNavItems.map(({ id, label, icon: Icon }) => {
           const isActive = active === id;
           return (
             <button

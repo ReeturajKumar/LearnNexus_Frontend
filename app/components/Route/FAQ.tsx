@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-empty-object-type */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
-import { useGetHeroDataQuery } from "@/redux/features/layout/layoutApi";
+import { useGetFaqsQuery } from "@/redux/features/faq/faqApi";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { HiMinus, HiPlus, HiChevronLeft, HiChevronRight } from "react-icons/hi";
@@ -59,7 +59,7 @@ const defaultFaqs = [
 ];
 
 const FAQ = (props: Props) => {
-  const { data } = useGetHeroDataQuery("FAQ", {});
+  const { data } = useGetFaqsQuery({});
   const [activeQuestion, setActiveQuestion] = useState<string | null>("1");
   const [questions, setQuestions] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(0);
@@ -67,8 +67,8 @@ const FAQ = (props: Props) => {
   const questionsPerPage = 3;
 
   useEffect(() => {
-    if (data?.layout?.faq && data.layout.faq.length > 0) {
-      setQuestions(data.layout.faq);
+    if (data?.faqs && data.faqs.length > 0) {
+      setQuestions(data.faqs);
     }
   }, [data]);
 
@@ -101,7 +101,7 @@ const FAQ = (props: Props) => {
   };
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-3 max-[360px]:px-2.5 sm:px-6 lg:px-8 pt-2 sm:pt-4 pb-12 sm:pb-16">
+    <section id="faq" className="w-full max-w-7xl mx-auto px-3 max-[360px]:px-2.5 sm:px-6 lg:px-8 pt-2 sm:pt-4 pb-12 sm:pb-16 scroll-mt-24">
       <div className="flex flex-col min-[768px]:flex-row items-center gap-8 lg:gap-12">
         
         {/* Left Side Column - FAQ Image */}

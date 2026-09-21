@@ -11,102 +11,13 @@ import { FiArrowRight } from "react-icons/fi";
 
 type Props = {};
 
-const fallbackCourses = [
-  {
-    _id: "fallback-1",
-    name: "Full-Stack MERN Web Development Bootcamp",
-    subTag: "Full-Stack Web Dev",
-    subHeading: "Master React, Node.js, Express & MongoDB by building 5 enterprise production applications.",
-    thumbnail: {
-      url: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800&auto=format&fit=crop&q=80",
-    },
-    ratings: 4.9,
-    purchased: 1420,
-    price: 499,
-    estimatedPrice: 1999,
-    courseData: new Array(48).fill(null),
-  },
-  {
-    _id: "fallback-2",
-    name: "Next.js 14 & React Masterclass with TypeScript",
-    subTag: "React & Next.js",
-    subHeading: "Build high-performance full-stack web apps with Server Components, App Router & Prisma ORM.",
-    thumbnail: {
-      url: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&auto=format&fit=crop&q=80",
-    },
-    ratings: 5.0,
-    purchased: 980,
-    price: 599,
-    estimatedPrice: 2499,
-    courseData: new Array(36).fill(null),
-  },
-  {
-    _id: "fallback-3",
-    name: "Python for Data Science & Machine Learning",
-    subTag: "Data & Machine Learning",
-    subHeading: "Learn Pandas, NumPy, Scikit-Learn & PyTorch to solve real data analytics & AI problems.",
-    thumbnail: {
-      url: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&auto=format&fit=crop&q=80",
-    },
-    ratings: 4.8,
-    purchased: 2150,
-    price: 399,
-    estimatedPrice: 1499,
-    courseData: new Array(52).fill(null),
-  },
-  {
-    _id: "fallback-4",
-    name: "UI/UX Design Masterclass: Figma to Real Code",
-    subTag: "Product Design",
-    subHeading: "Craft modern user interfaces in Figma and translate design systems directly into clean React code.",
-    thumbnail: {
-      url: "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?w=800&auto=format&fit=crop&q=80",
-    },
-    ratings: 4.9,
-    purchased: 860,
-    price: 299,
-    estimatedPrice: 1199,
-    courseData: new Array(30).fill(null),
-  },
-  {
-    _id: "fallback-5",
-    name: "Cloud Engineering & DevOps: Docker, Kubernetes & AWS",
-    subTag: "Cloud & DevOps",
-    subHeading: "Deploy, scale, and automate cloud infrastructure using Docker, Kubernetes, Terraform & AWS CI/CD.",
-    thumbnail: {
-      url: "https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?w=800&auto=format&fit=crop&q=80",
-    },
-    ratings: 4.9,
-    purchased: 1120,
-    price: 699,
-    estimatedPrice: 2999,
-    courseData: new Array(42).fill(null),
-  },
-  {
-    _id: "fallback-6",
-    name: "Generative AI & LLM Engineering Bootcamp",
-    subTag: "AI Engineering",
-    subHeading: "Build autonomous AI agents, RAG applications & custom fine-tuned LLMs with LangChain & OpenAI.",
-    thumbnail: {
-      url: "https://images.unsplash.com/photo-1677442136019-21780efad99a?w=800&auto=format&fit=crop&q=80",
-    },
-    ratings: 5.0,
-    purchased: 1890,
-    price: 799,
-    estimatedPrice: 3499,
-    courseData: new Array(40).fill(null),
-  },
-];
-
 const Courses = (props: Props) => {
   const { data, isLoading } = useGetAlllUserCoursesQuery({});
   const [courses, setCourses] = useState<any[]>([]);
 
   useEffect(() => {
-    if (data?.courses && data.courses.length > 0) {
+    if (data?.courses) {
       setCourses(data.courses);
-    } else {
-      setCourses(fallbackCourses);
     }
   }, [data]);
 

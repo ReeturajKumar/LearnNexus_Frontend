@@ -23,7 +23,6 @@ import {
   FiFileText,
   FiTool,
   FiX,
-  FiLock,
   FiLayers,
 } from "react-icons/fi";
 import CourseContentList from "../Course/CourseContentList";
@@ -92,9 +91,6 @@ const CourseDetails = ({
 }: Props) => {
   const [open, setOpen] = useState(false);
   const [clientSecret, setClientSecret] = useState("");
-  const [activeTab, setActiveTab] = useState<
-    "info" | "outline" | "prerequisites" | "reviews"
-  >("info");
   const [isExpanded, setIsExpanded] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
@@ -119,6 +115,20 @@ const CourseDetails = ({
     user && user?.courses?.find((item: any) => item._id === data._id);
   const isSaved = !!(user?.wishlist || []).includes(data?._id);
 
+  // The course-access (player) page needs title/category/tags before its
+  // own fetch resolves, same as the details page here does -- carry them
+  // over as query params rather than just the bare _id.
+  const courseAccessHref = (() => {
+    const qs = new URLSearchParams();
+    if (data?.name) qs.set("title", data.name);
+    if (data?.categories) qs.set("category", data.categories);
+    if (Array.isArray(data?.tags) && data.tags.length > 0) {
+      qs.set("tags", data.tags.join(","));
+    }
+    const query = qs.toString();
+    return `/course-access/${data?._id}${query ? `?${query}` : ""}`;
+  })();
+
   const proceedWithOrder = async () => {
     if (isPurchased) return;
 
@@ -132,7 +142,7 @@ const CourseDetails = ({
 
         if (res.status === 200) {
           toast.success("Enrolled Successfully");
-          router.push(`/course-access/${data._id}`);
+          router.push(courseAccessHref);
         }
       } catch (err: any) {
         toast.error(err.response?.data?.message || "Enrollment failed");
@@ -258,9 +268,9 @@ const CourseDetails = ({
                   {isPurchased ? (
                     <Link
                       className="flex-1 py-3 rounded-xl bg-[#8f9785] hover:bg-[#7a8271] text-white text-xs font-bold text-center shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
-                      href={`/course-access/${data?._id}`}
+                      href={courseAccessHref}
                     >
-                      <span>Enrol Now</span>
+                      <span>Go to Course</span>
                       <FiArrowUpRight size={14} />
                     </Link>
                   ) : (
@@ -401,13 +411,13 @@ const CourseDetails = ({
 
             </div>
 
-            {/* ── RIGHT COLUMN (8 of 12 cols): Course Banner, Tabs, What'll Learn, Certificate ── */}
-            <div className="lg:col-span-8 w-full space-y-6">
+            {/* ── RIGHT COLUMN (8 of 12 cols): Single Unified Card Container ── */}
+            <div className="lg:col-span-8 w-full bg-white rounded-2xl border border-gray-200/80 p-4 sm:p-6 shadow-xs space-y-5 sm:space-y-6">
 
-              {/* 1. Header / Hero Card (Category & Description) */}
-              <div className="p-5 sm:p-6 rounded-2xl border border-gray-200/80 bg-white space-y-3">
-                <div className="space-y-1">
-                  <span className="text-sm font-bold text-gray-900 block">
+              {/* 1. Header / Hero Section (Category, Title & Description) */}
+              <div className="space-y-2.5 border-b border-gray-100 pb-4">
+                <div className="space-y-0.5">
+                  <span className="text-xs font-bold text-gray-900 block uppercase tracking-wide">
                     {data?.categories || "General"}
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">
@@ -415,7 +425,7 @@ const CourseDetails = ({
                   </h2>
                 </div>
 
-                <div className="text-xs sm:text-sm text-gray-600 leading-relaxed space-y-2">
+                <div className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                   <p className={!isExpanded && isLongDescription ? "line-clamp-3" : ""}>
                     {description}
                   </p>
@@ -424,7 +434,7 @@ const CourseDetails = ({
                 {isLongDescription && (
                   <button
                     onClick={() => setIsExpanded(!isExpanded)}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-gray-800 hover:text-[#8f9785] transition-colors cursor-pointer pt-1"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-gray-800 hover:text-[#8f9785] transition-colors cursor-pointer pt-0.5"
                   >
                     <span>{isExpanded ? "See Less" : "See More"}</span>
                     {isExpanded ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />}
@@ -432,173 +442,119 @@ const CourseDetails = ({
                 )}
               </div>
 
-              {/* 2. Segmented Tab System */}
-              <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
-                {[
-                  { id: "info", label: "Course Info" },
-                  { id: "outline", label: "Course Outline" },
-                  { id: "prerequisites", label: "Prerequisites" },
-                  { id: "reviews", label: "Reviews" },
-                ].map((tab) => {
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id as any)}
-                      className={`px-4 py-2 rounded-lg text-xs transition-all cursor-pointer whitespace-nowrap font-medium ${
-                        isActive
-                          ? "bg-black text-white font-semibold shadow-xs"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* 3. Tab Content View */}
-
-              {/* TAB 1: Course Info */}
-              {activeTab === "info" && (
-                <div className="space-y-6 animate-in fade-in duration-200">
-
-                  {/* What'll you learn Grid */}
-                  <div className="space-y-4">
-                    <h3 className="text-base font-bold text-gray-900">What&apos;ll you learn</h3>
-                    {data?.benefits?.length > 0 ? (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {data.benefits.map((item: any, idx: number) => (
-                          <div key={idx} className="flex items-start gap-2.5 text-xs text-gray-800 font-medium">
-                            <div className="w-4 h-4 rounded-full bg-gray-900 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
-                              <FaCheck size={8} />
-                            </div>
-                            <span className="leading-snug">{item.title}</span>
-                          </div>
-                        ))}
+              {/* 2. SECTION 1: What You'll Learn */}
+              <section className="space-y-3">
+                <h3 className="text-sm sm:text-base font-bold text-gray-900 border-b border-gray-100 pb-2">
+                  What&apos;ll you learn
+                </h3>
+                {data?.benefits?.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2.5">
+                    {data.benefits.map((item: any, idx: number) => (
+                      <div
+                        key={idx}
+                        className="flex items-start gap-2 text-xs text-gray-800 font-medium"
+                      >
+                        <div className="w-4 h-4 rounded-full bg-[#8f9785] text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <FaCheck size={8} />
+                        </div>
+                        <span className="leading-snug">{item.title}</span>
                       </div>
-                    ) : (
-                      <p className="text-xs text-gray-500 font-medium">
-                        No specific learning outcomes have been listed for this course yet.
-                      </p>
-                    )}
+                    ))}
                   </div>
+                ) : (
+                  <p className="text-xs text-gray-500 font-medium">
+                    No specific learning outcomes have been listed for this course yet.
+                  </p>
+                )}
+              </section>
 
-                  {/* Earn your certificate Box */}
-                  <div className="p-6 rounded-2xl border border-gray-200/80 bg-gray-50/50 flex flex-col md:flex-row items-center justify-between gap-6">
-                    <div className="space-y-2 max-w-md">
-                      <h3 className="text-base font-bold text-gray-900">Earn your certificate</h3>
-                      <p className="text-xs text-gray-600 leading-relaxed font-normal">
-                        Complete your course, submit all assignment and earn your certificate. Add this credential to your LinkedIn profile, resume, or CV Share it on social media and in your performance review.
-                      </p>
+              {/* 3. SECTION 2: Course Outline */}
+              <section className="space-y-3">
+                <div className="flex items-center justify-between border-b border-gray-100 pb-2">
+                  <h3 className="text-sm sm:text-base font-bold text-gray-900">Course Outline</h3>
+                  <span className="text-[11px] text-gray-600 font-semibold px-2 py-0.5 bg-gray-100 rounded-full">
+                    {data?.courseData?.length || 0} Lessons
+                  </span>
+                </div>
+                <CourseContentList data={data?.courseData} isDemo={true} />
+              </section>
+
+              {/* 4. SECTION 3: Prerequisites */}
+              <section className="space-y-2.5">
+                <h3 className="text-sm sm:text-base font-bold text-gray-900 border-b border-gray-100 pb-2">
+                  Prerequisites
+                </h3>
+                {data?.prereqisites?.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2.5 text-xs">
+                    {data.prereqisites.map((item: any, idx: number) => (
+                      <div
+                        key={idx}
+                        className="flex items-start gap-2 text-gray-800 font-medium"
+                      >
+                        <div className="w-4 h-4 rounded-full bg-[#8f9785] text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <FaCheck size={8} />
+                        </div>
+                        <span className="leading-snug">{item.title}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-gray-500 font-medium">
+                    No prerequisites — this course is beginner-friendly!
+                  </p>
+                )}
+              </section>
+
+              {/* 5. SECTION 4: Reviews */}
+              <section className="space-y-3">
+                <h3 className="text-sm sm:text-base font-bold text-gray-900 border-b border-gray-100 pb-2">
+                  Student Feedback &amp; Reviews
+                </h3>
+                {hasRatings ? (
+                  <>
+                    <div className="flex items-center gap-3 p-3.5 bg-gray-50 border border-gray-200/80 rounded-xl">
+                      <h4 className="text-xl font-black text-gray-900 flex items-center gap-2">
+                        {(data.ratings || 0).toFixed(1)}
+                        <Ratings rating={data.ratings || 0} />
+                      </h4>
+                      <span className="text-xs font-semibold text-gray-600">
+                        Based on {data.reviews.length} Student Review{data.reviews.length !== 1 ? "s" : ""}
+                      </span>
                     </div>
 
-                    {/* Right side Certificate Graphic Card */}
-                    <div className="bg-white border border-gray-200 shadow-xs rounded-xl p-5 text-center flex flex-col items-center justify-center min-w-[200px] w-full md:w-auto relative">
-                      <div className="w-9 h-9 rounded-full bg-gray-50 border border-gray-200 text-gray-900 flex items-center justify-center mb-3">
-                        <FiLock size={16} />
-                      </div>
-                      <span className="text-xs font-bold text-gray-900 mb-4 block">
-                        Certificate on completion
-                      </span>
-                      <div className="w-16 h-0.5 bg-gray-200 rounded-full mb-2" />
-                      <span className="font-serif italic text-xs text-gray-400">
-                        Ch.F..
-                      </span>
-                    </div>
-                  </div>
-
-                </div>
-              )}
-
-              {/* TAB 2: Course Outline */}
-              {activeTab === "outline" && (
-                <div className="space-y-4 animate-in fade-in duration-200">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-base font-bold text-gray-900">Course Outline</h3>
-                    <span className="text-xs text-gray-500 font-medium">
-                      {data?.courseData?.length || 0} Lessons
-                    </span>
-                  </div>
-                  <CourseContentList data={data?.courseData} isDemo={true} />
-                </div>
-              )}
-
-              {/* TAB 3: Prerequisites */}
-              {activeTab === "prerequisites" && (
-                <div className="p-6 rounded-2xl border border-gray-200/80 bg-gray-50/50 space-y-3 animate-in fade-in duration-200 text-xs">
-                  <h3 className="text-sm font-bold text-gray-900">Prerequisites</h3>
-                  {data?.prereqisites?.length > 0 ? (
-                    <ul className="space-y-2 text-gray-700">
-                      {data.prereqisites.map((item: any, idx: number) => (
-                        <li
-                          key={idx}
-                          className="flex items-start gap-2.5 p-3 bg-white rounded-xl border border-gray-200"
+                    <div className="space-y-2.5">
+                      {[...data.reviews].reverse().map((item: any, index: number) => (
+                        <div
+                          className="p-3.5 bg-white border border-gray-200/80 rounded-xl space-y-1.5 text-xs"
+                          key={index}
                         >
-                          <div className="w-4 h-4 rounded-full bg-gray-900 text-white flex items-center justify-center flex-shrink-0 mt-0.5">
-                            <FaCheck size={8} />
-                          </div>
-                          <span className="font-medium">{item.title}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-gray-500 font-medium">
-                      No prerequisites — this course is beginner-friendly!
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {/* TAB 4: Reviews */}
-              {activeTab === "reviews" && (
-                <div className="space-y-4 animate-in fade-in duration-200">
-                  {hasRatings ? (
-                    <>
-                      <div className="flex items-center gap-3 p-4 bg-gray-50 border border-gray-200 rounded-2xl">
-                        <h3 className="text-2xl font-black text-gray-900 flex items-center gap-2">
-                          {(data.ratings || 0).toFixed(1)}
-                          <Ratings rating={data.ratings || 0} />
-                        </h3>
-                        <span className="text-xs font-semibold text-gray-600">
-                          Based on {data.reviews.length} Student Review{data.reviews.length !== 1 ? "s" : ""}
-                        </span>
-                      </div>
-
-                      <div className="space-y-3">
-                        {[...data.reviews].reverse().map((item: any, index: number) => (
-                          <div
-                            className="p-4 bg-white border border-gray-200 rounded-2xl space-y-2 text-xs"
-                            key={index}
-                          >
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2.5">
-                                <Image
-                                  src={item?.user?.avatar?.url || avatar}
-                                  alt={item?.user?.name || "Student"}
-                                  width={32}
-                                  height={32}
-                                  className="w-8 h-8 rounded-full object-cover"
-                                />
-                                <div>
-                                  <h5 className="font-bold text-gray-900">{item?.user?.name}</h5>
-                                  <Ratings rating={item.rating} />
-                                </div>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2.5">
+                              <Image
+                                src={item?.user?.avatar?.url || avatar}
+                                alt={item?.user?.name || "Student"}
+                                width={28}
+                                height={28}
+                                className="w-7 h-7 rounded-full object-cover border border-gray-200"
+                              />
+                              <div>
+                                <h5 className="font-bold text-gray-900 leading-tight">{item?.user?.name || "Student"}</h5>
+                                <Ratings rating={item.rating} />
                               </div>
-                              <span className="text-[10px] text-gray-400">{format(item.createdAt)}</span>
                             </div>
-                            <p className="text-gray-600 leading-relaxed pl-10">{item.comment}</p>
+                            <span className="text-[10px] text-gray-400">{format(item.createdAt)}</span>
                           </div>
-                        ))}
-                      </div>
-                    </>
-                  ) : (
-                    <p className="text-xs text-gray-500 font-medium text-center py-6">
-                      No reviews yet — be the first to review this course!
-                    </p>
-                  )}
-                </div>
-              )}
+                          <p className="text-gray-600 leading-relaxed pl-9">{item.comment}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-xs text-gray-500 font-medium text-center py-4 bg-gray-50 rounded-xl border border-gray-200/80">
+                    No reviews yet — be the first to review this course!
+                  </p>
+                )}
+              </section>
 
             </div>
 

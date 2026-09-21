@@ -2,9 +2,18 @@
 import Link from "next/link";
 import React from "react";
 import { FiArrowUpRight } from "react-icons/fi";
+import Image from "next/image";
+import logo from "@/app/logo.png";
+import { useGetCategoriesQuery } from "@/redux/features/categories/categoriesApi";
+
+const ENHANCE_SKILLS_LIMIT = 5;
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const { data: categoriesData } = useGetCategoriesQuery({});
+  // getCategories already returns newest-first, so this is simply the 5
+  // most recently created categories.
+  const topCategories = (categoriesData?.categories || []).slice(0, ENHANCE_SKILLS_LIMIT);
 
   return (
     <footer className="w-full bg-white text-black font-sans border-t border-gray-200 select-none">
@@ -54,11 +63,20 @@ const Footer = () => {
           <div className="space-y-2">
             <h5 className="text-xs sm:text-sm font-bold text-black tracking-wide">Enhance Skills</h5>
             <ul className="space-y-1.5 text-xs text-gray-500 font-medium leading-normal">
-              <li><Link href="/courses" className="hover:text-brand-sage transition duration-200">Web &amp; Full Stack</Link></li>
-              <li><Link href="/courses" className="hover:text-brand-sage transition duration-200">Data Science &amp; AI</Link></li>
-              <li><Link href="/courses" className="hover:text-brand-sage transition duration-200">Cloud &amp; DevOps</Link></li>
-              <li><Link href="/courses" className="hover:text-brand-sage transition duration-200">Cybersecurity &amp; IT</Link></li>
-              <li><Link href="/courses" className="hover:text-brand-sage transition duration-200">Mobile App Dev</Link></li>
+              {topCategories.length > 0 ? (
+                topCategories.map((category: any) => (
+                  <li key={category._id}>
+                    <Link
+                      href={`/courses?categories=${encodeURIComponent(category.title)}`}
+                      className="hover:text-brand-sage transition duration-200"
+                    >
+                      {category.title}
+                    </Link>
+                  </li>
+                ))
+              ) : (
+                <li><Link href="/courses" className="hover:text-brand-sage transition duration-200">Explore Courses</Link></li>
+              )}
             </ul>
           </div>
 
@@ -67,10 +85,18 @@ const Footer = () => {
             <h5 className="text-xs sm:text-sm font-bold text-black tracking-wide">Career Growth</h5>
             <ul className="space-y-1.5 text-xs text-gray-500 font-medium leading-normal">
               <li><Link href="/profile" className="hover:text-brand-sage transition duration-200">Verified Certificates</Link></li>
-              <li><Link href="/courses" className="hover:text-brand-sage transition duration-200">Real-World Projects</Link></li>
-              <li><Link href="https://hiretrack.vercel.app/" className="hover:text-brand-sage transition duration-200">HireTrack Jobs</Link></li>
-              <li><Link href="https://hiretrack.vercel.app/" className="hover:text-brand-sage transition duration-200">Resume &amp; Prep</Link></li>
-              <li><Link href="/courses" className="text-brand-sage font-semibold hover:underline">Career Accelerators</Link></li>
+              <li>
+                <span className="inline-flex items-center gap-1.5 text-gray-400 cursor-not-allowed select-none">
+                  HireTrack Jobs
+                  <span className="text-[9px] font-bold text-brand-sage bg-brand-sage/10 px-1.5 py-0.5 rounded-full tracking-wide">Coming Soon</span>
+                </span>
+              </li>
+              <li>
+                <span className="inline-flex items-center gap-1.5 text-gray-400 cursor-not-allowed select-none">
+                  Resume &amp; Prep
+                  <span className="text-[9px] font-bold text-brand-sage bg-brand-sage/10 px-1.5 py-0.5 rounded-full tracking-wide">Coming Soon</span>
+                </span>
+              </li>
             </ul>
           </div>
 
@@ -79,9 +105,8 @@ const Footer = () => {
             <h5 className="text-xs sm:text-sm font-bold text-black tracking-wide">Student Support</h5>
             <ul className="space-y-1.5 text-xs text-gray-500 font-medium leading-normal">
               <li><Link href="/profile" className="hover:text-brand-sage transition duration-200">Student Dashboard</Link></li>
-              <li><Link href="/faq" className="hover:text-brand-sage transition duration-200">Help &amp; Knowledge</Link></li>
-              <li><Link href="/faq" className="hover:text-brand-sage transition duration-200">Community Forum</Link></li>
-              <li><Link href="/contact" className="hover:text-brand-sage transition duration-200">Mentor Assistance</Link></li>
+              <li><Link href="/profile?tab=4" className="hover:text-brand-sage transition duration-200">Wishlist</Link></li>
+              <li><Link href="/#faq" className="hover:text-brand-sage transition duration-200">Help &amp; FAQs</Link></li>
             </ul>
           </div>
 
@@ -90,9 +115,8 @@ const Footer = () => {
             <h5 className="text-xs sm:text-sm font-bold text-black tracking-wide">About &amp; Policies</h5>
             <ul className="space-y-1.5 text-xs text-gray-500 font-medium leading-normal">
               <li><Link href="/about" className="hover:text-brand-sage transition duration-200">About LearnNexus</Link></li>
-              <li><Link href="https://hiretrack.vercel.app/" className="hover:text-brand-sage transition duration-200">Teach on LearnNexus</Link></li>
-              <li><Link href="/policy" className="hover:text-brand-sage transition duration-200">Privacy Policy</Link></li>
-              <li><Link href="/policy" className="hover:text-brand-sage transition duration-200">Terms of Service</Link></li>
+              <li><Link href="/policy#privacy" className="hover:text-brand-sage transition duration-200">Privacy Policy</Link></li>
+              <li><Link href="/policy#terms" className="hover:text-brand-sage transition duration-200">Terms of Service</Link></li>
             </ul>
           </div>
 
@@ -105,8 +129,14 @@ const Footer = () => {
           
           {/* Brand Logo & Copyright */}
           <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2.5">
-            <Link href="/" className="text-sm font-black tracking-tight text-black hover:text-brand-sage transition duration-200">
-              LearnNexus
+            <Link href="/" className="flex items-center">
+              <Image
+                src={logo}
+                alt="LearnNexus"
+                width={95}
+                height={24}
+                className="h-5 w-auto object-contain"
+              />
             </Link>
             <span className="text-xs text-gray-400">&copy; {currentYear} LearnNexus, Inc. All rights reserved.</span>
           </div>

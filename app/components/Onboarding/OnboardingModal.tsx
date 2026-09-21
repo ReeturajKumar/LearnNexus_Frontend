@@ -55,7 +55,11 @@ const OnboardingModal: FC = () => {
   const [bio, setBio] = useState("");
   const [attempted, setAttempted] = useState(false);
 
-  const profileIsEmpty = !!user && !user.bio && (!user.skills || user.skills.length === 0);
+  // Bio + skills only feed the learner profile/recommendations -- admin and
+  // educator accounts have no use for this step, so it's learner-only
+  // regardless of whether their bio/skills happen to be empty.
+  const profileIsEmpty =
+    !!user && user.role === "learner" && !user.bio && (!user.skills || user.skills.length === 0);
   const open = !onAuthPage && profileIsEmpty;
 
   useEffect(() => {

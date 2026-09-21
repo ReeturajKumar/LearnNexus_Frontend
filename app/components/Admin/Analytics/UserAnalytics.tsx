@@ -39,17 +39,12 @@ type Props = {
 
 const UserAnalytics = ({isDashboard}: Props) => {
 
-    const {data,isLoading} = useGetUsersAnalyticsQuery({});
+    const {data,isLoading} = useGetUsersAnalyticsQuery("last_year");
 
     const analyticsData = data?.users?.map((item: any) => ({
-      name: item?.month,
+      name: item?.name,
       count: item?.count, // Ensure this matches dataKey
     })) || [];
-
-
-  console.log("Analytics Data: ", analyticsData);
-
-
 
     const minValue = 0;
 

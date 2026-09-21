@@ -70,7 +70,16 @@ const CheckoutForm = ({ setOpen, data,user }: Props) => {
       // Client Component) triggered a full page reload instead of a soft
       // client-side transition, which is what showed up as a blank white
       // flash on the old course page before course-access finished loading.
-      router.push(`/course-access/${data._id}`);
+      // title/category/tags ride along as query params so course-access has
+      // something real to show immediately, before its own fetch resolves.
+      const qs = new URLSearchParams();
+      if (data.name) qs.set("title", data.name);
+      if (data.categories) qs.set("category", data.categories);
+      if (Array.isArray(data.tags) && data.tags.length > 0) {
+        qs.set("tags", data.tags.join(","));
+      }
+      const query = qs.toString();
+      router.push(`/course-access/${data._id}${query ? `?${query}` : ""}`);
     }
     if (error) {
       setIsEnrolling(false);

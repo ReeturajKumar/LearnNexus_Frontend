@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import Ratings from "@/app/utils/Ratings";
+import { isValidMediaUrl } from "@/app/utils/isValidMediaUrl";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -72,13 +73,12 @@ const CourseCard: FC<Props> = ({ item, isProfile }) => {
     item.description ||
     "Master hands-on projects, real-world tools & architecture.";
 
-  // Course details page needs title/category/tags before its own fetch
-  // resolves (so the tab title & meta tags are correct immediately instead
-  // of showing "Loading Course..." until the API responds) -- carry them
-  // over as query params rather than just the bare _id. Purchased-course
-  // links (isProfile, -> course-access) don't need this, so left as-is.
+  // Both the course details page and the course-access (player) page need
+  // title/category/tags before their own fetch resolves (so the tab title,
+  // meta tags, and header all show something real immediately instead of
+  // "Loading Course..." until the API responds) -- carry them over as query
+  // params rather than just the bare _id.
   const detailsHref = (() => {
-    if (isProfile) return `course-access/${item._id}`;
     const qs = new URLSearchParams();
     if (item.name) qs.set("title", item.name);
     if (item.categories) qs.set("category", item.categories);
@@ -86,7 +86,8 @@ const CourseCard: FC<Props> = ({ item, isProfile }) => {
       qs.set("tags", item.tags.join(","));
     }
     const query = qs.toString();
-    return `/course/${item._id}${query ? `?${query}` : ""}`;
+    const base = isProfile ? `course-access/${item._id}` : `/course/${item._id}`;
+    return `${base}${query ? `?${query}` : ""}`;
   })();
 
   return (
@@ -96,7 +97,7 @@ const CourseCard: FC<Props> = ({ item, isProfile }) => {
           {/* Image Thumbnail */}
           <div className="overflow-hidden rounded-xl bg-gray-100 relative">
             <Image
-              src={item.thumbnail?.url || "/assets/avatar.webp"}
+              src={isValidMediaUrl(item.thumbnail?.url) ? item.thumbnail.url : "/assets/avatar.webp"}
               width={500}
               height={300}
               className={`w-full ${

@@ -27,7 +27,6 @@ const SocketProvider = () => {
     socketRef.current = socket;
 
     socket.on("connect", () => {
-      console.log("connected");
       // Re-join on every (re)connect, e.g. after a network drop — the
       // server has no memory of which room this socket was in before.
       if (user?.id) socket.emit("join", user.id);

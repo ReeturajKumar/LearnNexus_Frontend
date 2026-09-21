@@ -62,7 +62,7 @@ const Policy: React.FC<Props> = () => {
           <div className="lg:col-span-9 space-y-5 sm:space-y-10 border-t lg:border-t-0 lg:border-l border-gray-200/90 pt-4 lg:pt-0 lg:pl-8 md:lg:pl-10">
             
             {/* Greeting & Primary Policy Statement */}
-            <div className="space-y-1.5 sm:space-y-3.5 max-w-4xl bg-cream/30 border-l-3 sm:border-l-4 border-brand-sage p-3 sm:p-7 rounded-r-xl sm:rounded-r-3xl relative overflow-hidden">
+            <div id="privacy" className="space-y-1.5 sm:space-y-3.5 max-w-4xl bg-cream/30 border-l-3 sm:border-l-4 border-brand-sage p-3 sm:p-7 rounded-r-xl sm:rounded-r-3xl relative overflow-hidden scroll-mt-24">
               <div className="flex items-center gap-1.5 sm:gap-2 text-[8px] min-[380px]:text-[9px] sm:text-xs font-bold text-slate-custom tracking-widest uppercase">
                 <span className="w-1.5 h-1.5 sm:w-2.5 sm:h-2.5 rounded-full bg-brand-sage animate-pulse" />
                 <span>LEARNNEXUS LMS PLATFORM GOVERNANCE</span>
@@ -104,7 +104,7 @@ const Policy: React.FC<Props> = () => {
             <div className="w-full border-t border-gray-200/90" />
 
             {/* DETAILED LMS PLATFORM CLAUSES GRID */}
-            <div className="space-y-4 sm:space-y-6 pt-1">
+            <div id="terms" className="space-y-4 sm:space-y-6 pt-1 scroll-mt-24">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs sm:text-lg font-extrabold text-black uppercase tracking-tight">
                   LMS Portal Processing Terms & Governance
