@@ -299,7 +299,7 @@ const CourseInformation: FC<Props> = ({
             <input
               type="text"
               required
-              maxLength={50}
+              maxLength={300}
               value={courseInfo.tags}
               onChange={(e: any) =>
                 setCourseInfo({ ...courseInfo, tags: e.target.value })
