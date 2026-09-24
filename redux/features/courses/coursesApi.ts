@@ -95,14 +95,6 @@ const coursesApi = apiSlice.injectEndpoints({
       }),
     }),
 
-    addReplyInReview: builder.mutation({
-      query: ({ comment, courseId, reviewId  }:any) => ({
-        url: `add-reply`,
-        method: "PUT",
-        body: {comment, courseId, reviewId },
-        credentials: "include" as const,
-      }),
-    })
   }),
 });
 
@@ -117,6 +109,5 @@ export const {
   useGetCourseContentUserQuery,
   useAddNewQuestionMutation,
   useAddAnswerInQuestionMutation,
-  useAddReviewInCourseMutation,
-  useAddReplyInReviewMutation
+  useAddReviewInCourseMutation
 } = coursesApi;

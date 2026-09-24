@@ -2,8 +2,7 @@
 import React, { useState, useRef, useEffect, FC } from "react";
 import axios from "axios";
 import "./Chatbot.css";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimes } from "@fortawesome/free-solid-svg-icons";
+import { FaTimes } from "react-icons/fa";
 import DOMPurify from "dompurify";
 import Image from "next/image";
 import nexgenie from "../../../public/assets/nexgenie.png";
@@ -314,7 +313,7 @@ const Chatbot: FC = () => {
             <Image src={nexgenie} alt="icon" width={30} height={30} />
             <span className="chat-title">NexGenie</span>
             <button className="close-button" onClick={toggleChat}>
-              <FontAwesomeIcon icon={faTimes} />
+              <FaTimes />
             </button>
           </div>
 
