@@ -1,3 +1,23 @@
+/* The widget's own palette. Declared here, not pulled from globals.css, so
+   this file drops into any page and still looks right. Mirrors the brand
+   values, so if globals.css changes, change these to match. */
+
+.chatbot,
+.chat-window {
+  --sage: #8f9785;
+  --sage-hover: #7a8271;
+  --sage-dark: #636a5b;
+  --charcoal: #1c1b1b;
+  --slate: #474545;
+
+  /* Tailwind's default greys, the same ones the app's cards use. */
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --scrollbar-thumb: #cbd5e1;
+}
+
 /* Scoped to the widget. A global * reset here would also reset the page
    this chatbot is embedded in. */
 .chatbot,
@@ -62,7 +82,7 @@
   display: flex;
   align-items: center;
   padding: 12px;
-  background: var(--color-brand-sage);
+  background: var(--sage);
   color: #ffffff;
   border-top-left-radius: 16px;
   border-top-right-radius: 16px;
@@ -206,7 +226,7 @@
   margin: 10px 0;
   border-radius: 8px;
   overflow: hidden;
-  background: #f9fafb;
+  background: var(--gray-50);
 }
 
 .code-header {
@@ -215,8 +235,8 @@
   align-items: center;
   gap: 12px;
   padding: 6px 12px;
-  background: #f3f4f6;
-  color: var(--text-secondary);
+  background: var(--gray-100);
+  color: var(--slate);
   font-size: 12px;
 }
 
@@ -245,7 +265,7 @@
   padding: 12px;
   overflow-x: auto;
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
   white-space: pre;
   background: transparent;
   font-size: 13px;
@@ -262,7 +282,7 @@
 }
 
 .code-block-wrapper pre::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 
@@ -271,14 +291,14 @@
 .chat-bubble.user {
   /* sage.dark, not the brand sage: white on #8f9785 is only 3:1, which
      fails AA for 14px body text. One shade down clears it at 5.6:1. */
-  background-color: #636a5b;
+  background-color: var(--sage-dark);
   color: #ffffff;
   border-top-right-radius: 0;
 }
 
 .chat-bubble.bot {
-  background-color: #f3f4f6; /* gray-100, same as the app's cards */
-  color: var(--color-brand-charcoal);
+  background-color: var(--gray-100);
+  color: var(--charcoal);
   border-top-left-radius: 0;
   position: relative;
 }
@@ -288,7 +308,7 @@
   display: flex;
   align-items: center;
   padding: 10px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--gray-200);
   background-color: #ffffff;
 }
 
@@ -296,7 +316,7 @@
   flex-grow: 1;
   padding: 10px;
   font-size: 14px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--gray-200);
   border-radius: 9999px;
   outline: none;
   background-color: #ffffff;
@@ -304,11 +324,11 @@
 }
 
 .input-area input:focus {
-  border-color: var(--color-brand-sage);
+  border-color: var(--sage);
 }
 
 .input-area button {
-  background: var(--color-brand-sage);
+  background: var(--sage);
   color: #ffffff;
   border: none;
   border-radius: 9999px;
@@ -319,7 +339,7 @@
 }
 
 .input-area button:hover {
-  background: var(--color-brand-sage-dark);
+  background: var(--sage-hover);
 }
 
 /* Scrollbar Styling */
@@ -332,12 +352,12 @@
 }
 
 .messages::-webkit-scrollbar-thumb {
-  background: #e5e7eb;
+  background: var(--gray-200);
   border-radius: 4px;
 }
 
 .messages::-webkit-scrollbar-thumb:hover {
-  background: #d1d5db;
+  background: var(--gray-300);
 }
 
 /* Responsive Adjustments */
