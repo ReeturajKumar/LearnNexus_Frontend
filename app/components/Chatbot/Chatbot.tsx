@@ -4,6 +4,8 @@ import "./Chatbot.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import DOMPurify from "dompurify";
+import { useRouter } from "next/navigation";
+import { useGetAlllUserCoursesQuery } from "@/redux/features/courses/coursesApi";
 import { Light as SyntaxHighlighter } from "react-syntax-highlighter";
 import { docco } from "react-syntax-highlighter/dist/esm/styles/hljs";
 import bash from "react-syntax-highlighter/dist/esm/languages/hljs/bash";
@@ -33,8 +35,8 @@ import typescript from "react-syntax-highlighter/dist/esm/languages/hljs/typescr
 import xml from "react-syntax-highlighter/dist/esm/languages/hljs/xml";
 import yaml from "react-syntax-highlighter/dist/esm/languages/hljs/yaml";
 
-// Set REACT_APP_API_URL in .env.local to point at a backend running locally.
-const API = process.env.REACT_APP_API_URL || "https://saumilihaldar-nexgenie.hf.space";
+// Set NEXT_PUBLIC_NEXGENIE_BACKEND in .env.local to point at a backend running locally.
+const API = process.env.NEXT_PUBLIC_NEXGENIE_BACKEND || "http://localhost:8000";
 
 // The default entry bundles ~190 languages. Registering only what a learner on
 // this portal is likely to ask for keeps the download far smaller. plaintext is
@@ -201,8 +203,9 @@ const formatPrice = (price: string) => {
   return value === "0" || value.toLowerCase() === "free" ? "Free" : `₹${value}`;
 };
 
-const courseItem = (course: Course) => `
-  <div class="course-item">
+// The bot only knows names, so the link comes from the portal's own list.
+const courseItem = (course: Course, href?: string) => `
+  <${href ? `a href="${escapeHtml(href)}"` : "div"} class="course-item">
     ${
       course.thumbnail
         ? `<img class="course-thumb" src="${escapeHtml(
@@ -213,7 +216,7 @@ const courseItem = (course: Course) => `
     <strong>${escapeHtml(course.name)}</strong><br/>
     <strong>• Level:</strong> ${escapeHtml(course.level)}<br/>
     <strong>• Price:</strong> ${escapeHtml(formatPrice(course.price))}
-  </div>`;
+  </${href ? "a" : "div"}>`;
 
 /** Escapes the line first, so anything the model writes stays text, then
     turns **bold** and `code` into tags. */
@@ -349,6 +352,35 @@ const Chatbot: FC = () => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const windowRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const { data: portalCourses } = useGetAlllUserCoursesQuery(undefined, {});
+
+  // Same URL shape CourseCard builds, so the course page can show the title,
+  // category and tags instantly while it loads.
+  const courseHref = (name: string) => {
+    const item = portalCourses?.courses?.find(
+      (c: any) => c.name?.trim().toLowerCase() === name.trim().toLowerCase()
+    );
+    if (!item) return undefined;
+    const qs = new URLSearchParams();
+    if (item.name) qs.set("title", item.name);
+    if (item.categories) qs.set("category", item.categories);
+    if (Array.isArray(item.tags) && item.tags.length > 0) {
+      qs.set("tags", item.tags.join(","));
+    }
+    const query = qs.toString();
+    return `/course/${item._id}${query ? `?${query}` : ""}`;
+  };
+
+  // Course links live in injected HTML, so catch their clicks here and route
+  // client-side instead of letting the browser reload the whole app.
+  const onMessagesClick = (e: React.MouseEvent) => {
+    const link = (e.target as HTMLElement).closest("a.course-item");
+    if (!link) return;
+    e.preventDefault();
+    setIsOpen(false);
+    router.push(link.getAttribute("href")!);
+  };
 
   useEffect(() => {
     setMessages([
@@ -412,7 +444,7 @@ const Chatbot: FC = () => {
           ...prev,
           // Through toHtml so any markdown the model slips in is rendered
           // rather than shown as raw ** and --- characters.
-          htmlMessage(`${toHtml(summary)}${courses.map(courseItem).join("")}`),
+          htmlMessage(`${toHtml(summary)}${courses.map((c) => courseItem(c, courseHref(c.name))).join("")}`),
         ]);
       } else if (route === "roadmap") {
         const response = await axios.post(
@@ -529,13 +561,16 @@ const Chatbot: FC = () => {
         <div className="chat-window" ref={windowRef}>
           <div className="chat-header">
             <img src="/assets/nexgenie.png" alt="icon" width={30} height={30} />
-            <span className="chat-title">NexGenie</span>
+            <span className="chat-title">
+              NexGenie
+              <small className="chat-subtitle">LearnNexus AI Assistant</small>
+            </span>
             <button className="close-button" onClick={toggleChat}>
               <FontAwesomeIcon icon={faTimes} />
             </button>
           </div>
 
-          <div className="messages">
+          <div className="messages" onClick={onMessagesClick}>
             {messages.map((msg, index) => (
               <div key={index} className={`message ${msg.sender}`}>
                 {msg.sender === "bot" && (
