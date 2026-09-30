@@ -518,7 +518,7 @@ const Chatbot: FC = () => {
         }}
       >
         <img
-          src="/assets/nexgenie1.png"
+          src="/assets/nexgenie.png"
           alt="Chatbot icon"
           width={50}
           height={50}
@@ -528,7 +528,7 @@ const Chatbot: FC = () => {
       {isOpen && (
         <div className="chat-window" ref={windowRef}>
           <div className="chat-header">
-            <img src="/assets/nexgenie1.png" alt="icon" width={30} height={30} />
+            <img src="/assets/nexgenie.png" alt="icon" width={30} height={30} />
             <span className="chat-title">NexGenie</span>
             <button className="close-button" onClick={toggleChat}>
               <FontAwesomeIcon icon={faTimes} />
@@ -541,7 +541,7 @@ const Chatbot: FC = () => {
                 {msg.sender === "bot" && (
                   <img
                     className="avatar bot-avatar"
-                    src="/assets/nexgenie1.png"
+                    src="/assets/nexgenie.png"
                     alt="Bot Avatar"
                     width={30}
                     height={30}
@@ -576,7 +576,7 @@ const Chatbot: FC = () => {
               <div className="message bot">
                 <img
                   className="avatar bot-avatar"
-                  src="/assets/nexgenie1.png"
+                  src="/assets/nexgenie.png"
                   alt="Bot Avatar"
                   width={30}
                   height={30}

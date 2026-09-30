@@ -211,7 +211,7 @@ const Header: FC<Props> = ({ activeItem }) => {
                 aria-label="Open Chatbot"
               >
                 <Image
-                  src="/assets/nexgenie1.png"
+                  src="/assets/nexgenie.png"
                   alt="Chatbot"
                   width={26}
                   height={26}
