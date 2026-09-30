@@ -36,7 +36,7 @@ import xml from "react-syntax-highlighter/dist/esm/languages/hljs/xml";
 import yaml from "react-syntax-highlighter/dist/esm/languages/hljs/yaml";
 
 // Set NEXT_PUBLIC_NEXGENIE_BACKEND in .env.local to point at a backend running locally.
-const API = process.env.NEXT_PUBLIC_NEXGENIE_BACKEND || "http://localhost:8000";
+const API = process.env.NEXT_PUBLIC_NEXGENIE_BACKEND || "http://127.0.0.1:8000";
 
 // The default entry bundles ~190 languages. Registering only what a learner on
 // this portal is likely to ask for keeps the download far smaller. plaintext is
