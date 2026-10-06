@@ -1,8 +1,7 @@
 import React, { useState, useRef, useEffect, FC } from "react";
 import axios from "axios";
 import "./Chatbot.css";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimes } from "@fortawesome/free-solid-svg-icons";
+import { FaTimes } from "react-icons/fa";
 import DOMPurify from "dompurify";
 import { useRouter } from "next/navigation";
 import { useGetAlllUserCoursesQuery } from "@/redux/features/courses/coursesApi";
@@ -566,7 +565,7 @@ const Chatbot: FC = () => {
               <small className="chat-subtitle">LearnNexus AI Assistant</small>
             </span>
             <button className="close-button" onClick={toggleChat}>
-              <FontAwesomeIcon icon={faTimes} />
+              <FaTimes />
             </button>
           </div>
 

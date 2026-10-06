@@ -13,34 +13,6 @@ const userApi = apiSlice.injectEndpoints({
       }),
       providesTags: ["User"],
     }),
-    updateAvatar: builder.mutation({
-      query: (avatar) => ({
-        url: "update-user-avatar",
-        method: "PUT",
-        body: { avatar },
-        credentials: "include" as const,
-      }),
-      // Patch the cached `getMe` result with the just-picked image right
-      // away, so every component reading it (profile card, sidebar avatar,
-      // header) updates the instant the crop is confirmed instead of
-      // waiting on the Cloudinary round trip. `invalidatesTags` still
-      // refetches afterwards to reconcile with the real hosted URL.
-      async onQueryStarted(avatar, { dispatch, queryFulfilled }) {
-        const patchResult = dispatch(
-          userApi.util.updateQueryData("getMe", undefined, (draft: any) => {
-            if (draft?.user) {
-              draft.user.avatar = { ...draft.user.avatar, url: avatar };
-            }
-          })
-        );
-        try {
-          await queryFulfilled;
-        } catch {
-          patchResult.undo();
-        }
-      },
-      invalidatesTags: ["User"],
-    }),
     editProfile: builder.mutation({
       query: ({ name, bio, skills, phoneNumber }) => ({
         url: "update-user-info",
@@ -277,7 +249,7 @@ const userApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useGetMeQuery, useUpdateAvatarMutation, useEditProfileMutation, useUpdateRecentlyWatchedMutation, useCreateCourseListMutation, useUpdateCourseListMutation, useDeleteCourseListMutation, useToggleWishlistMutation, useToggleArchiveCourseMutation, useGetAllUsersQuery, useUpdateUserRoleMutation, useDeleteUserMutation } = userApi;
+export const { useGetMeQuery, useEditProfileMutation, useUpdateRecentlyWatchedMutation, useCreateCourseListMutation, useUpdateCourseListMutation, useDeleteCourseListMutation, useToggleWishlistMutation, useToggleArchiveCourseMutation, useGetAllUsersQuery, useUpdateUserRoleMutation, useDeleteUserMutation } = userApi;
 
 // Exported so SocketProvider can patch the `getMe` cache directly when the
 // backend pushes a live "profileUpdated" event (edits made from another
