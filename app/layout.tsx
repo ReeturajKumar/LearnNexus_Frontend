@@ -20,6 +20,11 @@ const OnboardingModal = dynamic(
   { ssr: false }
 );
 
+const FloatingSidebar = dynamic(
+  () => import("./components/FloatingSidebar/FloatingSidebar"),
+  { ssr: false }
+);
+
 const sourceSans = Source_Sans_3({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700", "800", "900"],
@@ -51,6 +56,7 @@ export default function RootLayout({
           <SocketProvider />
           <Chatbot />
           <OnboardingModal />
+          <FloatingSidebar />
           {/* Themed to match the app's own card language (white, rounded-2xl,
               hairline border, soft shadow, brand-sage/red accents) instead
               of react-hot-toast's generic default look. */}

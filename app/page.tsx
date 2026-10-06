@@ -8,29 +8,23 @@ import Heading from "./utils/Heading";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
 import Marquee from "./components/Route/Marquee";
-import SectionSkeleton from "./components/Loader/SectionSkeleton";
+import CoursesSkeleton from "./components/Loader/CoursesSkeleton";
 
+// Courses uses the same CoursesSkeleton here (while its chunk loads) as it
+// does internally (while its data loads), so there's a single, consistent
+// loading state shaped like the real content. The other sections render
+// nothing until ready rather than showing mismatched gray boxes.
 const Courses = dynamic(() => import("./components/Route/Courses"), {
-  loading: () => <SectionSkeleton rows={4} />,
+  loading: () => <CoursesSkeleton />,
 });
 
-const Reviews = dynamic(() => import("./components/Route/Reviews"), {
-  loading: () => <SectionSkeleton rows={3} />,
-});
+const Reviews = dynamic(() => import("./components/Route/Reviews"));
 
-const Webinars = dynamic(() => import("./components/Route/Webinars"), {
-  loading: () => <SectionSkeleton rows={3} />,
-});
+const Webinars = dynamic(() => import("./components/Route/Webinars"));
 
-const FAQ = dynamic(() => import("./components/Route/FAQ"), {
-  loading: () => <SectionSkeleton rows={2} />,
-});
+const FAQ = dynamic(() => import("./components/Route/FAQ"));
 
-const Footer = dynamic(() => import("./components/Footer/Footer"), {
-  loading: () => (
-    <div className="h-40 w-full animate-pulse bg-gray-200" />
-  ),
-});
+const Footer = dynamic(() => import("./components/Footer/Footer"));
 
 interface Props {}
 

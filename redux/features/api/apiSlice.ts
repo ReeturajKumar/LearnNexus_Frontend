@@ -22,7 +22,7 @@ export const apiSlice = createApi({
       return headers;
     },
   }),
-  tagTypes: ["User"],
+  tagTypes: ["User", "PlatformReview"],
   keepUnusedDataFor: 300,
   endpoints: () => ({}),
 });

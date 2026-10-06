@@ -5,7 +5,7 @@
 import { useGetAlllUserCoursesQuery } from "@/redux/features/courses/coursesApi";
 import React, { useEffect, useState } from "react";
 import CourseCard from "../Course/CourseCard";
-import SectionSkeleton from "../Loader/SectionSkeleton";
+import CoursesSkeleton from "../Loader/CoursesSkeleton";
 import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
 
@@ -22,7 +22,7 @@ const Courses = (props: Props) => {
   }, [data]);
 
   if (isLoading) {
-    return <SectionSkeleton rows={4} />;
+    return <CoursesSkeleton />;
   }
 
   return (

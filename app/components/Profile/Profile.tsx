@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React, { FC, useState, useEffect } from "react";
-import { useClerk } from "@clerk/nextjs";
-import { useRouter } from "next/navigation";
+import { useLogout } from "@/app/hooks/useLogout";
 import Link from "next/link";
 import { FiArrowRight, FiHeart, FiArchive } from "react-icons/fi";
 import { MdAdminPanelSettings } from "react-icons/md";
@@ -36,8 +35,7 @@ const Profile: FC<Props> = ({ user }) => {
   const [avatar] = useState(null);
   const [courses, setCourses] = useState([]);
   const { data } = useGetAlllUserCoursesQuery(undefined, {});
-  const { signOut } = useClerk();
-  const router = useRouter();
+  const logOutHandler = useLogout();
 
   // Mirror every tab change back into the URL (replace, no history spam).
   const setActive = (id: number) => {
@@ -64,10 +62,6 @@ const Profile: FC<Props> = ({ user }) => {
     if (!isLearner && active !== 1) setActive(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLearner, active]);
-
-  const logOutHandler = async () => {
-    await signOut(() => router.push("/"));
-  };
 
   useEffect(() => {
     if (data) {

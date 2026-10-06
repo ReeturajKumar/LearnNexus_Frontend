@@ -40,6 +40,75 @@ const DURATION_BUCKETS = [
   { key: "17+", label: "17+ Hours", test: (h: number) => h > 17 },
 ] as const;
 
+// One currently-applied filter, ready to be shown as a removable chip.
+// `facet` + `value` are all a caller needs to take it back off again --
+// see removeCourseFilter below.
+export type ActiveCourseFilter = {
+  key: string;
+  label: string;
+  facet: keyof CourseFilterState;
+  value: string | number;
+};
+
+// Flattens the filter state into a display list, so the labels used on the
+// chips ("1-3 Hours", "4.5 & up") stay the same ones the panel itself uses.
+export const describeActiveCourseFilters = (
+  filters: CourseFilterState
+): ActiveCourseFilter[] => {
+  const chips: ActiveCourseFilter[] = [];
+
+  if (filters.rating !== null) {
+    chips.push({
+      key: `rating-${filters.rating}`,
+      label: `${filters.rating} & up`,
+      facet: "rating",
+      value: filters.rating,
+    });
+  }
+
+  filters.categories.forEach((value) =>
+    chips.push({ key: `categories-${value}`, label: value, facet: "categories", value })
+  );
+
+  filters.durations.forEach((value) =>
+    chips.push({
+      key: `durations-${value}`,
+      label: DURATION_BUCKETS.find((b) => b.key === value)?.label || value,
+      facet: "durations",
+      value,
+    })
+  );
+
+  filters.levels.forEach((value) =>
+    chips.push({ key: `levels-${value}`, label: value, facet: "levels", value })
+  );
+
+  filters.price.forEach((value) =>
+    chips.push({
+      key: `price-${value}`,
+      label: value === "free" ? "Free" : "Paid",
+      facet: "price",
+      value,
+    })
+  );
+
+  return chips;
+};
+
+// Returns `filters` with the one chip's selection taken back out.
+export const removeCourseFilter = (
+  filters: CourseFilterState,
+  chip: ActiveCourseFilter
+): CourseFilterState => {
+  if (chip.facet === "rating") {
+    return { ...filters, rating: null };
+  }
+  return {
+    ...filters,
+    [chip.facet]: (filters[chip.facet] as string[]).filter((v) => v !== chip.value),
+  };
+};
+
 // courseData[].videoLength is authored in minutes.
 const getTotalHours = (course: any) => {
   const lessons = Array.isArray(course?.courseData) ? course.courseData : [];

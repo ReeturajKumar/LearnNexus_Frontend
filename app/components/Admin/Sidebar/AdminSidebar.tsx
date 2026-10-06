@@ -27,6 +27,7 @@ import { usePathname } from "next/navigation";
 import avatarDefault from '../../../../public/assets/avatar.webp';
 import logo from "@/app/logo.png";
 import { useUser } from "@clerk/nextjs";
+import { useLogout } from "@/app/hooks/useLogout";
 
 interface itemProps {
   title: string;
@@ -56,7 +57,7 @@ const Item: FC<itemProps> = ({ title, to, icon, isCollapsed, activePaths }) => {
 
 const AdminSidebar = () => {
   const { user: clerkUser } = useUser();
-  const [logout, setLogout] = useState(false);
+  const logOutHandler = useLogout();
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const avatarUrl = clerkUser?.imageUrl || avatarDefault;
@@ -291,12 +292,12 @@ const AdminSidebar = () => {
             >
               {!isCollapsed && ""}
             </Typography>
-            <Item
-              title="Logout"
-              to="/logout"
-              icon={<ExitToAppIcon />}
-              isCollapsed={isCollapsed}
-            />
+            {/* A real action, not a link -- there is no /logout route. */}
+            <MenuItem icon={<ExitToAppIcon />} onClick={logOutHandler}>
+              {!isCollapsed && (
+                <Typography className="!text-[13px] !font-medium">Logout</Typography>
+              )}
+            </MenuItem>
           </Box>
         </Menu>
       </ProSidebar>

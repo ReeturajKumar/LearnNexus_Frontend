@@ -54,10 +54,13 @@ const ReviewsCard = ({ item }: Props) => {
           </div>
         </div>
 
-        {/* Comment Body */}
-        <p className="mt-3.5 text-xs sm:text-sm text-gray-700 font-medium leading-relaxed">
-          &ldquo;{item.comment}&rdquo;
-        </p>
+        {/* Comment Body -- skipped entirely for a rating-only review, so
+            the card doesn't render a pair of empty quote marks. */}
+        {item.comment && (
+          <p className="mt-3.5 text-xs sm:text-sm text-gray-700 font-medium leading-relaxed">
+            &ldquo;{item.comment}&rdquo;
+          </p>
+        )}
       </div>
 
       {/* Bottom Footer: Profession/Company tag + Star Rating */}

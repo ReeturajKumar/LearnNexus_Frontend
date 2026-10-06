@@ -5,7 +5,8 @@ import Link from "next/link";
 import { FiArrowUpRight, FiMessageSquare } from "react-icons/fi";
 import ReviewsCard from "./ReviewsCard";
 import Image from "next/image";
-import { useGetAllReviewsQuery } from "@/redux/features/courses/coursesApi";
+import { useGetPlatformReviewsQuery } from "@/redux/features/platformReview/platformReviewApi";
+import staticReviews from "./staticReviews";
 
 const roleLabel = (role: string) => {
   if (role === "educator") return "Educator";
@@ -13,22 +14,35 @@ const roleLabel = (role: string) => {
   return "Student";
 };
 
-const Reviews = () => {
-  const { data, isLoading } = useGetAllReviewsQuery({});
+// "Sep 2026" -- fills the card's secondary footer slot, which for course
+// reviews holds the course name (a platform review isn't tied to one).
+const monthLabel = (date: string) =>
+  date
+    ? new Date(date).toLocaleDateString("en-US", { month: "short", year: "numeric" })
+    : "";
 
-  // Real learner reviews, reshaped into the fields ReviewsCard renders --
-  // profession/company become role/course so the card can stay unchanged
-  // while showing genuine testimonials instead of hardcoded copy.
+// Enough to fill all three marquee columns; the endpoint caps limit at 50.
+const REVIEWS_LIMIT = 50;
+
+const Reviews = () => {
+  // Public platform reviews -- what people say about LearnNexus itself,
+  // left via the floating "Give Us Rating" button. No auth needed to read.
+  const { data } = useGetPlatformReviewsQuery({ limit: REVIEWS_LIMIT });
+
+  // Reshaped into the fields ReviewsCard renders, then followed by the
+  // seed testimonials -- real reviews lead, the static set keeps the
+  // marquee full behind them.
   const reviews = useMemo(() => {
     const rawReviews: any[] = data?.reviews || [];
-    return rawReviews.map((review) => ({
+    const liveReviews = rawReviews.map((review) => ({
       name: review.name,
       avatar: review.avatar,
       profession: roleLabel(review.role),
-      company: review.courseName,
+      company: monthLabel(review.createdAt),
       comment: review.comment,
       rating: review.rating,
     }));
+    return [...liveReviews, ...staticReviews];
   }, [data]);
 
   // Spread reviews across 3 columns round-robin so each marquee shows a
@@ -38,8 +52,6 @@ const Reviews = () => {
     reviews.forEach((review, index) => cols[index % 3].push(review));
     return cols;
   }, [reviews]);
-
-  const hasReviews = reviews.length > 0;
 
   return (
     <section className="w-full max-w-7xl mx-auto px-3 max-[360px]:px-2.5 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-8 sm:pb-14 lg:pb-16">
@@ -90,67 +102,56 @@ const Reviews = () => {
         </div>
       </div>
 
-      {isLoading ? (
-        <div className="w-full h-[380px] sm:h-[430px] lg:h-[470px] animate-pulse grid grid-cols-1 min-[768px]:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 py-2">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="rounded-2xl sm:rounded-3xl bg-gray-100 h-full" />
-          ))}
-        </div>
-      ) : !hasReviews ? (
-        <div className="w-full py-12 sm:py-16 text-center">
-          <p className="text-slate-custom text-sm sm:text-base font-medium">
-            Be the first to share how LearnNexus helped your learning journey.
-          </p>
-        </div>
-      ) : (
-        /* Vertical Marquee Grid Container (Straight Alignment) */
-        <div className="relative w-full max-w-7xl mx-auto h-[380px] sm:h-[430px] lg:h-[470px] overflow-hidden py-0">
+      {/* No loading or empty state: the seed testimonials mean there is
+          always something to show, and live reviews slot in above them
+          once the request resolves. */}
+      {/* Vertical Marquee Grid Container (Straight Alignment) */}
+      <div className="relative w-full max-w-7xl mx-auto h-[380px] sm:h-[430px] lg:h-[470px] overflow-hidden py-0">
 
-          {/* Subtle fading top and bottom gradient masks */}
-          <div className="absolute top-0 left-0 right-0 h-6 sm:h-8 bg-gradient-to-b from-white to-transparent z-10 pointer-events-none" />
-          <div className="absolute bottom-0 left-0 right-0 h-10 sm:h-14 bg-gradient-to-t from-white via-white/80 to-transparent z-10 pointer-events-none" />
+        {/* Subtle fading top and bottom gradient masks */}
+        <div className="absolute top-0 left-0 right-0 h-6 sm:h-8 bg-gradient-to-b from-white to-transparent z-10 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 right-0 h-10 sm:h-14 bg-gradient-to-t from-white via-white/80 to-transparent z-10 pointer-events-none" />
 
-          {/* Straight Vertical Marquee Grid */}
-          <div className="w-full h-full mx-auto px-2 sm:px-4">
-            <div className="grid grid-cols-1 min-[768px]:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 items-start h-full">
+        {/* Straight Vertical Marquee Grid */}
+        <div className="w-full h-full mx-auto px-2 sm:px-4">
+          <div className="grid grid-cols-1 min-[768px]:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 items-start h-full">
 
-              {/* Column 1: Upward Infinite Marquee */}
-              {columns[0].length > 0 && (
-                <div className="overflow-hidden h-full">
-                  <div className="animate-vertical-marquee-up gap-4 sm:gap-6 py-2">
-                    {[...columns[0], ...columns[0]].map((item, idx) => (
-                      <ReviewsCard item={item} key={`col1-${idx}`} />
-                    ))}
-                  </div>
+            {/* Column 1: Upward Infinite Marquee */}
+            {columns[0].length > 0 && (
+              <div className="overflow-hidden h-full">
+                <div className="animate-vertical-marquee-up gap-4 sm:gap-6 py-2">
+                  {[...columns[0], ...columns[0]].map((item, idx) => (
+                    <ReviewsCard item={item} key={`col1-${idx}`} />
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Column 2: Downward Infinite Marquee */}
-              {columns[1].length > 0 && (
-                <div className="overflow-hidden h-full hidden min-[768px]:block">
-                  <div className="animate-vertical-marquee-down gap-4 sm:gap-6 py-2">
-                    {[...columns[1], ...columns[1]].map((item, idx) => (
-                      <ReviewsCard item={item} key={`col2-${idx}`} />
-                    ))}
-                  </div>
+            {/* Column 2: Downward Infinite Marquee */}
+            {columns[1].length > 0 && (
+              <div className="overflow-hidden h-full hidden min-[768px]:block">
+                <div className="animate-vertical-marquee-down gap-4 sm:gap-6 py-2">
+                  {[...columns[1], ...columns[1]].map((item, idx) => (
+                    <ReviewsCard item={item} key={`col2-${idx}`} />
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Column 3: Upward Infinite Marquee */}
-              {columns[2].length > 0 && (
-                <div className="overflow-hidden h-full hidden lg:block">
-                  <div className="animate-vertical-marquee-up gap-4 sm:gap-6 py-2">
-                    {[...columns[2], ...columns[2]].map((item, idx) => (
-                      <ReviewsCard item={item} key={`col3-${idx}`} />
-                    ))}
-                  </div>
+            {/* Column 3: Upward Infinite Marquee */}
+            {columns[2].length > 0 && (
+              <div className="overflow-hidden h-full hidden lg:block">
+                <div className="animate-vertical-marquee-up gap-4 sm:gap-6 py-2">
+                  {[...columns[2], ...columns[2]].map((item, idx) => (
+                    <ReviewsCard item={item} key={`col3-${idx}`} />
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
 
-            </div>
           </div>
         </div>
-      )}
+      </div>
     </section>
   );
 };

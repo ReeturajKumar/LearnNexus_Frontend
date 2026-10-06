@@ -4,18 +4,29 @@
 import { useGetAlllUserCoursesQuery } from "@/redux/features/courses/coursesApi";
 import { useGetCategoriesQuery } from "@/redux/features/categories/categoriesApi";
 import { useSearchParams, useRouter } from "next/navigation";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Loader from "../components/Loader/Loader";
 import Header from "../components/Header";
 import Heading from "../utils/Heading";
 import CourseCard from "../components/Course/CourseCard";
 import Footer from "../components/Footer/Footer";
-import { FiBookOpen, FiSearch, FiX, FiFilter } from "react-icons/fi";
+import { FiBookOpen, FiSearch, FiX, FiMenu, FiMousePointer } from "react-icons/fi";
+import {
+  COURSE_EXPLORER_HINT_MS,
+  COURSE_EXPLORER_OPEN_EVENT,
+  COURSE_EXPLORER_PEEK_DELAY_MS,
+  COURSE_EXPLORER_PEEK_MS,
+  hasSeenCourseExplorerTour,
+  hintCourseExplorer,
+  markCourseExplorerTourSeen,
+} from "../utils/courseExplorerEvents";
 import CourseFilters, {
   applyCourseFilters,
   defaultCourseFilters,
+  describeActiveCourseFilters,
   hasActiveCourseFilters,
   parseCourseFiltersFromParams,
+  removeCourseFilter,
   writeCourseFiltersToParams,
   CourseFilterState,
 } from "../components/Course/CourseFilters";
@@ -30,7 +41,15 @@ const CoursesClientPage = () => {
 
   const [route, setRoute] = useState("Login");
   const [open, setOpen] = useState(false);
-  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Mobile-only "click here" pointer; on md+ the FloatingSidebar draws it.
+  const [hintVisible, setHintVisible] = useState(false);
+  // False once the visitor takes the slider over themselves, which stops
+  // the arrival tour from acting on it any further.
+  const tourRunningRef = useRef(true);
+  const cancelTour = () => {
+    tourRunningRef.current = false;
+  };
 
   // Filters (rating, duration, topic, subcategory, level, price) all live
   // in the URL, the same way `search` already did -- a reload, a shared
@@ -60,6 +79,7 @@ const CoursesClientPage = () => {
   );
 
   const categories = categoriesData?.categories || [];
+  const activeChips = useMemo(() => describeActiveCourseFilters(filters), [filters]);
   const activeFilterCount =
     filters.durations.length +
     filters.categories.length +
@@ -67,11 +87,77 @@ const CoursesClientPage = () => {
     filters.price.length +
     (filters.rating ? 1 : 0);
 
-  // Close the mobile drawer automatically if the URL changes from under it
+  // Close the slider automatically if the URL changes from under it
   // (e.g. back button) so it never gets stuck open on a stale filter set.
   useEffect(() => {
-    setFilterDrawerOpen(false);
+    setSidebarOpen(false);
   }, [searchParams]);
+
+  // The trigger itself lives in the global FloatingSidebar (md and up);
+  // it just fires this event, and the slider opens here.
+  useEffect(() => {
+    const openSidebar = () => {
+      cancelTour();
+      setSidebarOpen(true);
+      setHintVisible(false);
+    };
+    window.addEventListener(COURSE_EXPLORER_OPEN_EVENT, openSidebar);
+    return () => window.removeEventListener(COURSE_EXPLORER_OPEN_EVENT, openSidebar);
+  }, []);
+
+  // ── Arrival tour ──
+  // Show the slider briefly on landing so its contents are discovered,
+  // pull it back, then point at the button that brings it back. Runs once
+  // per visit to the page; touching the slider cancels the rest.
+  useEffect(() => {
+    // One-time introduction: once it has run in this browser, arriving on
+    // the page (or reloading it) is just an ordinary visit.
+    if (hasSeenCourseExplorerTour()) {
+      tourRunningRef.current = false;
+      return;
+    }
+    // Recorded up front, so a reload part-way through doesn't replay it.
+    markCourseExplorerTourSeen();
+
+    const openTimer = setTimeout(() => {
+      if (!tourRunningRef.current) return;
+      setSidebarOpen(true);
+    }, COURSE_EXPLORER_PEEK_DELAY_MS);
+
+    const closeTimer = setTimeout(() => {
+      // Someone who opened the slider themselves mid-peek shouldn't have
+      // it yanked shut under them.
+      if (!tourRunningRef.current) return;
+      setSidebarOpen(false);
+      setHintVisible(true);
+      // The md+ pointer is drawn by the FloatingSidebar, next to the
+      // button it's pointing at.
+      hintCourseExplorer();
+    }, COURSE_EXPLORER_PEEK_DELAY_MS + COURSE_EXPLORER_PEEK_MS);
+
+    return () => {
+      clearTimeout(openTimer);
+      clearTimeout(closeTimer);
+    };
+  }, []);
+
+  // The pointer fades out on its own if it goes unclicked.
+  useEffect(() => {
+    if (!hintVisible) return;
+    const timer = setTimeout(() => setHintVisible(false), COURSE_EXPLORER_HINT_MS);
+    return () => clearTimeout(timer);
+  }, [hintVisible]);
+
+  // The slider sits over the page, so the grid behind it shouldn't scroll
+  // while it's open.
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [sidebarOpen]);
 
   const handleClearSearch = () => {
     router.push("/courses");
@@ -87,6 +173,7 @@ const CoursesClientPage = () => {
     const updated = writeCourseFiltersToParams(params, nextFilters);
     const queryString = updated.toString();
     router.push(queryString ? `/courses?${queryString}` : "/courses", { scroll: false });
+    setSidebarOpen(false);
   };
 
   const handleFiltersChange = (next: CourseFilterState) => {
@@ -97,6 +184,13 @@ const CoursesClientPage = () => {
   };
 
   const handleClearFilters = () => handleFiltersChange(defaultCourseFilters);
+
+  const chipClass = (isSelected: boolean) =>
+    `h-8 px-3.5 rounded-full text-xs font-bold transition-all flex items-center justify-center cursor-pointer ${
+      isSelected
+        ? "bg-[#8f9785] text-white shadow-sm"
+        : "bg-white text-gray-600 border border-gray-200 hover:border-brand-sage/40 hover:bg-gray-50"
+    }`;
 
   return (
     <div className="min-h-screen bg-white font-sans">
@@ -112,37 +206,92 @@ const CoursesClientPage = () => {
             activeItem={1}
           />
 
-          {/* ── Two-pane layout: a full-height filter rail alongside the
-              course grid, the whole thing capped to a comfortable 7xl
-              reading width instead of stretching edge-to-edge. ── */}
-          <div className="pt-20 max-w-7xl mx-auto flex">
-            <aside className="hidden lg:flex lg:flex-col w-72 flex-shrink-0 border-r border-gray-200 bg-white sticky top-20 h-[calc(100vh-5rem)] pl-5 pr-6 pt-1 pb-4">
-              <CourseFilters
-                baseCourses={baseCourses}
-                filters={filters}
-                onChange={handleFiltersChange}
-              />
-            </aside>
+          {/* ── Single column, capped at 7xl and centred: the filter rail
+              is no longer inline, it slides in over the page from the
+              left. ── */}
+          <div className="pt-[72px] w-full pb-10 max-w-7xl mx-auto px-4 sm:px-6">
+            <Heading
+              title={"All Courses - LearnNexus"}
+              description={
+                "LearnNexus is a platform that provides a wide range of courses and resources for learning and self-improvement."
+              }
+              keywords={
+                "Programming,MERN,Redux,React,Nextjs,Machine learning,Data science"
+              }
+            />
 
-            <div className="flex-1 min-w-0 px-[4%] sm:px-6 lg:px-8 pb-10 space-y-3.5">
-              <Heading
-                title={"All Courses - LearnNexus"}
-                description={
-                  "LearnNexus is a platform that provides a wide range of courses and resources for learning and self-improvement."
-                }
-                keywords={
-                  "Programming,MERN,Redux,React,Nextjs,Machine learning,Data science"
-                }
-              />
+            {/* Kept for SEO and screen readers, but nothing is drawn where
+                the catalog title used to sit. */}
+            <h1 className="sr-only">Explore All Courses</h1>
 
-              {/* ── Catalog Header ── */}
-              <div>
-                <h1 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+            {/* ── Applied filters ──
+                Takes the title's place, and only when something is
+                actually filtering the grid; each chip drops its own
+                selection. */}
+            {activeChips.length > 0 && (
+              <div className="pt-0 pb-2 flex flex-wrap items-center gap-2">
+                {activeChips.map((chip) => (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    onClick={() => handleFiltersChange(removeCourseFilter(filters, chip))}
+                    aria-label={`Remove filter ${chip.label}`}
+                    className="h-7 pl-3 pr-2 rounded-full text-xs font-bold flex items-center gap-1.5 bg-[#8f9785] text-white shadow-sm hover:bg-[#7a8271] transition-all cursor-pointer"
+                  >
+                    {chip.label}
+                    <FiX size={12} />
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="h-7 px-3 rounded-full text-xs font-bold text-gray-500 hover:text-black hover:bg-gray-50 border border-gray-200 transition-all cursor-pointer"
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
+
+            {/* ── Top bar ──
+                On md and up the slider is opened from the floating edge
+                sidebar, so this bar only exists there to carry an active
+                search; below md, where that sidebar is hidden, it also
+                holds the trigger. */}
+            <div
+              className={`sticky top-[60px] z-30 bg-white border-b border-gray-100 py-3 flex items-center gap-2 ${
+                search ? "" : "md:hidden"
+              }`}
+            >
+              <div className="md:hidden relative flex-shrink-0">
+                {/* Arrival pointer -- md+ gets its own beside the floating
+                    sidebar button. */}
+                {hintVisible && (
+                  <div className="absolute left-0 top-full mt-2 z-20 flex items-center gap-1.5 pointer-events-none animate-bounce">
+                    <FiMousePointer className="w-4 h-4 text-[#8f9785]" />
+                    <span className="px-2 py-1 rounded-lg bg-[#8f9785] text-white text-[10px] font-bold shadow-sm whitespace-nowrap">
+                      Click here for more options
+                    </span>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    cancelTour();
+                    setSidebarOpen(true);
+                    setHintVisible(false);
+                  }}
+                  aria-label="Open explore courses panel"
+                  className="h-8 px-3.5 rounded-full text-xs font-bold flex items-center gap-1.5 bg-white text-gray-600 border border-gray-200 hover:border-brand-sage/40 hover:bg-gray-50 cursor-pointer"
+                >
+                  <FiMenu size={14} />
                   Explore Courses
-                </h1>
-                <p className="text-xs text-gray-400 font-medium mt-0.5">
-                  Discover expert-led courses across development, data science, AI &amp; design.
-                </p>
+                  {activeFilterCount > 0 && (
+                    <span className="min-w-[16px] h-4 px-1 rounded-full bg-[#8f9785] text-white text-[9px] font-bold flex items-center justify-center">
+                      {activeFilterCount}
+                    </span>
+                  )}
+                </button>
               </div>
 
               {/* Search Active Alert Banner */}
@@ -158,59 +307,9 @@ const CoursesClientPage = () => {
                   </button>
                 </div>
               )}
+            </div>
 
-              {/* ── Category Filter Pills Bar + Mobile Filter Trigger ── */}
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none select-none flex-1">
-                  <button
-                    type="button"
-                    onClick={() => handleCategoryClick("All")}
-                    className={`h-8 px-3.5 rounded-full text-xs font-bold transition-all flex items-center justify-center flex-shrink-0 cursor-pointer ${
-                      filters.categories.length === 0
-                        ? "bg-[#8f9785] text-white shadow-sm"
-                        : "bg-white text-gray-600 border border-gray-200 hover:border-brand-sage/40 hover:bg-gray-50"
-                    }`}
-                  >
-                    All
-                  </button>
-
-                  {categories.map((item: any, index: number) => {
-                    const isSelected =
-                      filters.categories.length === 1 && filters.categories[0] === item.title;
-                    return (
-                      <button
-                        type="button"
-                        key={index}
-                        onClick={() => handleCategoryClick(item.title)}
-                        className={`h-8 px-3.5 rounded-full text-xs font-bold transition-all flex items-center justify-center flex-shrink-0 cursor-pointer ${
-                          isSelected
-                            ? "bg-[#8f9785] text-white shadow-sm"
-                            : "bg-white text-gray-600 border border-gray-200 hover:border-brand-sage/40 hover:bg-gray-50"
-                        }`}
-                      >
-                        {item.title}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Filters trigger -- sidebar is static on lg+, this opens
-                    the same filter set as a slide-over drawer below lg. */}
-                <button
-                  type="button"
-                  onClick={() => setFilterDrawerOpen(true)}
-                  className="lg:hidden relative h-8 px-3 rounded-full text-xs font-bold flex items-center gap-1.5 flex-shrink-0 bg-white text-gray-600 border border-gray-200 hover:border-brand-sage/40 hover:bg-gray-50 cursor-pointer"
-                >
-                  <FiFilter size={12} />
-                  Filters
-                  {activeFilterCount > 0 && (
-                    <span className="min-w-[16px] h-4 px-1 rounded-full bg-[#8f9785] text-white text-[9px] font-bold flex items-center justify-center">
-                      {activeFilterCount}
-                    </span>
-                  )}
-                </button>
-              </div>
-
+            <div className="pt-2">
               {/* ── Courses grid ── */}
               {courses && courses.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center bg-gray-50/50 border border-dashed border-gray-200 rounded-2xl space-y-2.5">
@@ -249,7 +348,7 @@ const CoursesClientPage = () => {
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-5">
                   {courses.map((item: any, index: number) => (
                     <CourseCard key={index} item={item} />
                   ))}
@@ -260,37 +359,84 @@ const CoursesClientPage = () => {
 
           <Footer />
 
-          {/* ── Mobile filter drawer ── */}
-          {filterDrawerOpen && (
-            <div className="fixed inset-0 z-50 lg:hidden">
-              <div
-                className="absolute inset-0 bg-black/40"
-                onClick={() => setFilterDrawerOpen(false)}
-              />
-              <div className="absolute inset-y-0 left-0 w-[86%] max-w-sm bg-white shadow-xl flex flex-col">
-                <div className="flex items-center justify-end px-3 pt-3 flex-shrink-0">
+          {/* ── Explore Courses slider ──
+              Always mounted so opening and closing both animate; when shut
+              it's parked off-screen and ignores pointer events. */}
+          <div
+            className={`fixed inset-0 z-50 ${sidebarOpen ? "" : "pointer-events-none"}`}
+            aria-hidden={!sidebarOpen}
+          >
+            <div
+              className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ease-out ${
+                sidebarOpen ? "opacity-100" : "opacity-0"
+              }`}
+              onClick={() => setSidebarOpen(false)}
+            />
+            <aside
+              className={`absolute inset-y-0 left-0 w-[86%] max-w-sm bg-white shadow-xl flex flex-col transition-transform duration-300 ease-out ${
+                sidebarOpen ? "translate-x-0" : "-translate-x-full"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-3 border-b border-gray-100 flex-shrink-0">
+                <h2 className="text-sm font-black text-black tracking-tight">
+                  Explore Courses
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(false)}
+                  aria-label="Close explore courses panel"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100 cursor-pointer"
+                >
+                  <FiX size={18} />
+                </button>
+              </div>
+
+              {/* ── Categories ── moved off the courses page and into the
+                  slider; picking one applies straight away and closes. */}
+              <div className="flex-shrink-0 px-4 py-3 border-b border-gray-100 max-h-[40vh] overflow-y-auto">
+                <h3 className="text-[11px] font-black text-gray-400 uppercase tracking-wider mb-2">
+                  Categories
+                </h3>
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => setFilterDrawerOpen(false)}
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-100"
+                    onClick={() => handleCategoryClick("All")}
+                    className={chipClass(filters.categories.length === 0)}
                   >
-                    <FiX size={18} />
+                    All
                   </button>
-                </div>
-                {/* CourseFilters lays itself out as title / scrollable
-                    options / pinned Clear + Apply buttons -- applying (or
-                    clearing) also closes the drawer via onApplied. */}
-                <div className="flex-1 min-h-0 px-3 pb-3">
-                  <CourseFilters
-                    baseCourses={baseCourses}
-                    filters={filters}
-                    onChange={handleFiltersChange}
-                    onApplied={() => setFilterDrawerOpen(false)}
-                  />
+
+                  {categories.map((item: any, index: number) => {
+                    const isSelected =
+                      filters.categories.length === 1 &&
+                      filters.categories[0] === item.title;
+                    return (
+                      <button
+                        type="button"
+                        key={index}
+                        onClick={() => handleCategoryClick(item.title)}
+                        className={chipClass(isSelected)}
+                      >
+                        {item.title}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-            </div>
-          )}
+
+              {/* CourseFilters lays itself out as title / scrollable
+                  options / pinned Clear + Apply buttons -- applying (or
+                  clearing) also closes the slider via onApplied. */}
+              <div className="flex-1 min-h-0 px-4 py-3">
+                <CourseFilters
+                  baseCourses={baseCourses}
+                  filters={filters}
+                  onChange={handleFiltersChange}
+                  onApplied={() => setSidebarOpen(false)}
+                />
+              </div>
+            </aside>
+          </div>
         </>
       )}
     </div>

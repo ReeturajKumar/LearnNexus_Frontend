@@ -17,7 +17,11 @@ type Props = {
   activeVideo: number;
   setActiveVideo: (index: number) => void;
   watchedContentIds: Set<string>;
-  onCollapse: () => void;
+  onCollapse?: () => void;
+  // Rendered inline as the mobile "Course content" tab rather than as the
+  // lg+ side column: no header (the tab bar already labels it), no left
+  // border, and it grows with the page instead of scrolling internally.
+  embedded?: boolean;
 };
 
 // videoLength is stored as a whole number of minutes - format down to
@@ -42,6 +46,7 @@ const CourseContentSidebar: FC<Props> = ({
   setActiveVideo,
   watchedContentIds,
   onCollapse,
+  embedded = false,
 }) => {
   const sections: string[] = [...new Set(data.map(sectionOf))];
   const activeSection = data[activeVideo] ? sectionOf(data[activeVideo]) : sections[0];
@@ -63,8 +68,9 @@ const CourseContentSidebar: FC<Props> = ({
   let runningIndex = 0;
 
   return (
-    <div className="w-full h-full bg-white border-l border-gray-200 flex flex-col">
+    <div className={`w-full bg-white flex flex-col ${embedded ? "" : "h-full border-l border-gray-200"}`}>
       {/* Header: Course content / AI Assistant tabs + collapse controls */}
+      {!embedded && (
       <div className="flex items-center justify-between gap-2 pl-5 pr-3 border-b border-gray-200 flex-shrink-0">
         <div className="flex items-center gap-5">
           <span className="text-sm font-extrabold text-gray-900 border-b-2 border-black py-3.5">
@@ -99,8 +105,15 @@ const CourseContentSidebar: FC<Props> = ({
           </button>
         </div>
       </div>
+      )}
 
-      <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:rounded-full">
+      <div
+        className={
+          embedded
+            ? ""
+            : "flex-1 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:rounded-full"
+        }
+      >
         {sections.map((section, sectionIdx) => {
           const sectionLessons = data.filter((item) => sectionOf(item) === section);
           const sectionStart = runningIndex;

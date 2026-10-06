@@ -79,7 +79,11 @@ const getInitials = (name?: string) => {
   return name.slice(0, 2).toUpperCase();
 };
 
+// "content" is the mobile/tablet home of the Course content panel -- below
+// lg there's no room for the side column, so it becomes a tab instead of
+// being pushed underneath all the tab content.
 const TABS = [
+  { id: "content", label: "Course content", mobileOnly: true },
   { id: "overview", label: "Overview" },
   { id: "qa", label: "Q&A" },
   { id: "resources", label: "Resources" },
@@ -119,6 +123,19 @@ const CourseContentUser = ({ id, user }: Props) => {
   const [showProgressCard, setShowProgressCard] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isOverviewDescExpanded, setIsOverviewDescExpanded] = useState(false);
+
+  // The "Course content" tab only exists below lg; if the window grows past
+  // lg while it's selected (rotate / resize), fall back to Overview since the
+  // side panel now shows that content instead.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => {
+      if (mq.matches) setActiveTab((tab) => (tab === "content" ? "overview" : tab));
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const [qaSearchQuery, setQaSearchQuery] = useState("");
   const [qaLectureFilter, setQaLectureFilter] = useState("all");
@@ -452,8 +469,19 @@ const CourseContentUser = ({ id, user }: Props) => {
                     <FiChevronDown size={12} />
                   </button>
 
+                  {/* Phones: pinned to the viewport just under the toolbar
+                      with a 12px gutter each side, so it can never spill off
+                      screen. sm+: the usual dropdown anchored to the button.
+                      A transparent backdrop closes it on any outside tap. */}
                   {showProgressCard && (
-                    <div className="absolute right-0 mt-2 w-64 bg-white text-gray-900 rounded-xl shadow-2xl border border-gray-200 p-4 space-y-2.5 z-50">
+                    <div
+                      className="fixed inset-0 z-40"
+                      aria-hidden="true"
+                      onClick={() => setShowProgressCard(false)}
+                    />
+                  )}
+                  {showProgressCard && (
+                    <div className="fixed left-3 right-3 top-[3.75rem] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64 max-w-[calc(100vw-1.5rem)] bg-white text-gray-900 rounded-xl shadow-2xl border border-gray-200 p-4 space-y-2.5 z-50">
                       <div className="flex items-center justify-between text-xs font-extrabold">
                         <span>Completion</span>
                         <span className="text-[#8f9785]">{progressPercent}%</span>
@@ -485,20 +513,27 @@ const CourseContentUser = ({ id, user }: Props) => {
             </div>
           </div>
 
-          {/* ── Video (70%) + Course content sidebar (30%), no gap ── */}
+          {/* ── Video (70%) + Course content sidebar (30%) on lg+; stacked
+              below lg, where Course content becomes a tab instead. ── */}
           <div
             className={`grid grid-cols-1 ${
-              isSidebarOpen ? "lg:grid-cols-[7fr_3fr]" : "lg:grid-cols-1"
+              isSidebarOpen
+                ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]"
+                : "lg:grid-cols-1"
             }`}
           >
 
             {/* LEFT: Video + underline tabs + tab content */}
-            <div className="w-full min-w-0 border-r border-gray-200">
+            <div className={`w-full min-w-0 ${isSidebarOpen ? "lg:border-r lg:border-gray-200" : ""}`}>
               <div className="relative overflow-hidden bg-black">
+                {/* True 16:9 at every width, capped so the player never runs
+                    taller than the viewport (phones in landscape, short
+                    laptop screens, or a full-width video with the panel
+                    closed); the video letterboxes inside the cap. */}
                 <CoursePlayer
                   title={currentLesson?.title}
                   videoUrl={currentLesson?.videoUrl}
-                  compact
+                  className="aspect-video max-h-[calc(100svh-3.5rem)] lg:max-h-[calc(100vh-10rem)]"
                 />
                 {!isSidebarOpen && (
                   <button
@@ -512,14 +547,16 @@ const CourseContentUser = ({ id, user }: Props) => {
               </div>
 
               {/* Underline Tabs */}
-              <div className="flex items-center gap-6 px-5 sm:px-8 lg:px-10 border-b border-gray-200 overflow-x-auto scrollbar-none">
+              <div className="flex items-center gap-5 sm:gap-6 px-4 sm:px-8 lg:px-10 border-b border-gray-200 overflow-x-auto scrollbar-none">
                 {TABS.map((tab) => {
                   const isActive = activeTab === tab.id;
                   return (
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`py-3.5 text-sm font-bold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                      className={`py-3.5 text-[13px] sm:text-sm font-bold whitespace-nowrap border-b-2 transition-colors cursor-pointer flex-shrink-0 ${
+                        "mobileOnly" in tab && tab.mobileOnly ? "lg:hidden" : ""
+                      } ${
                         isActive
                           ? "border-[#8f9785] text-black"
                           : "border-transparent text-gray-500 hover:text-gray-800"
@@ -531,7 +568,21 @@ const CourseContentUser = ({ id, user }: Props) => {
                 })}
               </div>
 
-              <div className="px-5 sm:px-8 lg:px-10 py-6 sm:py-8">
+              {/* TAB: Course content (below lg only) -- full-bleed, so it
+                  sits outside the padded tab-body wrapper below. */}
+              {activeTab === "content" && (
+                <div className="lg:hidden">
+                  <CourseContentSidebar
+                    data={data}
+                    activeVideo={activeVideo}
+                    setActiveVideo={setActiveVideo}
+                    watchedContentIds={watchedContentIds}
+                    embedded
+                  />
+                </div>
+              )}
+
+              <div className={`px-4 sm:px-8 lg:px-10 py-6 sm:py-8 ${activeTab === "content" ? "hidden" : ""}`}>
 
                 {/* TAB: Overview */}
                 {activeTab === "overview" && (
@@ -1074,9 +1125,10 @@ const CourseContentUser = ({ id, user }: Props) => {
               </div>
             </div>
 
-            {/* RIGHT: Course content sidebar */}
+            {/* RIGHT: Course content sidebar (lg+ only; below lg it's the
+                "Course content" tab above) */}
             {isSidebarOpen && (
-              <div className="w-full min-w-0 lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)]">
+              <div className="hidden lg:block w-full min-w-0 lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)]">
                 <CourseContentSidebar
                   data={data}
                   activeVideo={activeVideo}
@@ -1094,7 +1146,7 @@ const CourseContentUser = ({ id, user }: Props) => {
             <div className="px-4 sm:px-6 lg:px-10 pt-12 pb-16 space-y-6 border-t border-gray-100">
 
               <div className="flex items-center justify-between">
-                <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
+                <h2 className="text-lg sm:text-2xl font-black text-gray-900 tracking-tight">
                   Explore More Courses
                 </h2>
 
@@ -1107,7 +1159,7 @@ const CourseContentUser = ({ id, user }: Props) => {
               </div>
 
               {/* Course Cards Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 {exploreCourses.slice(0, 3).map((item: any) => {
                   const itemMinutes = (item.courseData || []).reduce(
                     (acc: number, lesson: any) => acc + Number(lesson?.videoLength || 0),

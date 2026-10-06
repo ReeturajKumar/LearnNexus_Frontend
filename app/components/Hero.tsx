@@ -1,13 +1,29 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import Image from "next/image";
-import React, { FC, useState } from "react";
+import React, { FC, useMemo, useState } from "react";
 import bannerImage from "../../public/assets/Banner.png";
 import { FiSearch, FiBookOpen, FiTrendingUp, FiCheckCircle, FiAward, FiShield } from "react-icons/fi";
 import { useRouter } from "next/navigation";
+import { useGetCategoriesQuery } from "@/redux/features/categories/categoriesApi";
+
+const MAX_TOPIC_CHIPS = 6;
 
 const Hero: FC = () => {
   const [search, setSearch] = useState("");
   const router = useRouter();
+
+  // The API already returns categories newest-first (sort createdAt -1),
+  // so the most recently created are simply the first MAX_TOPIC_CHIPS.
+  const { data } = useGetCategoriesQuery({});
+  const topics = useMemo<string[]>(
+    () =>
+      (data?.categories || [])
+        .map((category: any) => category.title)
+        .filter(Boolean)
+        .slice(0, MAX_TOPIC_CHIPS),
+    [data]
+  );
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,17 +72,19 @@ const Hero: FC = () => {
           </button>
         </form>
 
-        {/* Popular Topic Quick Chips */}
-        <div className="w-full flex items-center gap-1.5 sm:gap-2 text-xs pt-0.5 overflow-x-auto no-scrollbar pb-1">
-          <span className="font-bold text-black/60 mr-1 text-[11px] sm:text-[11px] shrink-0">Popular:</span>
-          {["Web Development", "Python", "UI/UX Design", "AI & Data"].map((topic) => (
+        {/* Popular Topic Quick Chips -- the 6 newest categories. The row
+            keeps its height while loading / when empty so nothing shifts. */}
+        <div className="w-full flex items-center gap-1.5 sm:gap-2 text-xs pt-0.5 overflow-x-auto no-scrollbar pb-1 min-h-[26px]">
+          {topics.length > 0 && (
+            <span className="font-bold text-black/60 mr-1 text-[11px] sm:text-[11px] shrink-0">Popular:</span>
+          )}
+          {topics.map((topic) => (
             <button
               key={topic}
               type="button"
-              onClick={() => {
-                setSearch(topic);
-                router.push(`/courses?title=${encodeURIComponent(topic)}`);
-              }}
+              // Opens the catalog with this category's filter applied (the
+              // same ?categories= param the catalog's own filter panel uses).
+              onClick={() => router.push(`/courses?categories=${encodeURIComponent(topic)}`)}
               className="bg-cream hover:bg-black hover:text-white text-gray-700 px-2.5 sm:px-2.5 py-1 sm:py-0.5 rounded-full text-[11px] sm:text-[10.5px] md:text-xs font-medium transition duration-200 cursor-pointer border border-black/5 shrink-0 whitespace-nowrap"
             >
               {topic}
