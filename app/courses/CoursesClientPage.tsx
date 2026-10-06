@@ -89,9 +89,16 @@ const CoursesClientPage = () => {
 
   // Close the slider automatically if the URL changes from under it
   // (e.g. back button) so it never gets stuck open on a stale filter set.
+  // Compared by value: `searchParams` can come back as a new object with
+  // the same query (hydration, re-renders), and that mustn't snap the
+  // arrival peek shut.
+  const currentQuery = searchParams?.toString() ?? "";
+  const lastQueryRef = useRef(currentQuery);
   useEffect(() => {
+    if (lastQueryRef.current === currentQuery) return;
+    lastQueryRef.current = currentQuery;
     setSidebarOpen(false);
-  }, [searchParams]);
+  }, [currentQuery]);
 
   // The trigger itself lives in the global FloatingSidebar (md and up);
   // it just fires this event, and the slider opens here.
@@ -109,37 +116,59 @@ const CoursesClientPage = () => {
   // Show the slider briefly on landing so its contents are discovered,
   // pull it back, then point at the button that brings it back. Runs once
   // per visit to the page; touching the slider cancels the rest.
+  //
+  // Only starts once the courses have loaded -- until then the <Loader />
+  // is up and the slider isn't even rendered, so a peek fired earlier
+  // would play out invisibly and still count as seen.
   useEffect(() => {
+    if (isLoading) return;
     // One-time introduction: once it has run in this browser, arriving on
     // the page (or reloading it) is just an ordinary visit.
     if (hasSeenCourseExplorerTour()) {
       tourRunningRef.current = false;
       return;
     }
-    // Recorded up front, so a reload part-way through doesn't replay it.
-    markCourseExplorerTourSeen();
 
-    const openTimer = setTimeout(() => {
-      if (!tourRunningRef.current) return;
-      setSidebarOpen(true);
-    }, COURSE_EXPLORER_PEEK_DELAY_MS);
+    let openTimer: ReturnType<typeof setTimeout> | undefined;
+    let closeTimer: ReturnType<typeof setTimeout> | undefined;
 
-    const closeTimer = setTimeout(() => {
-      // Someone who opened the slider themselves mid-peek shouldn't have
-      // it yanked shut under them.
-      if (!tourRunningRef.current) return;
-      setSidebarOpen(false);
-      setHintVisible(true);
-      // The md+ pointer is drawn by the FloatingSidebar, next to the
-      // button it's pointing at.
-      hintCourseExplorer();
-    }, COURSE_EXPLORER_PEEK_DELAY_MS + COURSE_EXPLORER_PEEK_MS);
+    const startPeek = () => {
+      openTimer = setTimeout(() => {
+        if (!tourRunningRef.current) return;
+        // Recorded the moment it is actually shown -- not before, so a
+        // cancelled run (StrictMode's double effect, leaving the page
+        // early) doesn't use it up, but a reload mid-peek won't replay it.
+        markCourseExplorerTourSeen();
+        setSidebarOpen(true);
+
+        closeTimer = setTimeout(() => {
+          // Someone who opened the slider themselves mid-peek shouldn't
+          // have it yanked shut under them.
+          if (!tourRunningRef.current) return;
+          setSidebarOpen(false);
+          setHintVisible(true);
+          // The md+ pointer is drawn by the FloatingSidebar, next to the
+          // button it's pointing at.
+          hintCourseExplorer();
+        }, COURSE_EXPLORER_PEEK_MS);
+      }, COURSE_EXPLORER_PEEK_DELAY_MS);
+    };
+
+    // Opened in a background tab: hold the peek until it's looked at.
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      document.removeEventListener("visibilitychange", onVisible);
+      startPeek();
+    };
+    if (document.visibilityState === "visible") startPeek();
+    else document.addEventListener("visibilitychange", onVisible);
 
     return () => {
+      document.removeEventListener("visibilitychange", onVisible);
       clearTimeout(openTimer);
       clearTimeout(closeTimer);
     };
-  }, []);
+  }, [isLoading]);
 
   // The pointer fades out on its own if it goes unclicked.
   useEffect(() => {

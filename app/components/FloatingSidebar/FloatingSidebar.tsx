@@ -68,14 +68,25 @@ const FloatingSidebar = () => {
     if (!isCoursesPage) setShowExploreHint(false);
   }, [isCoursesPage]);
 
-  // Only ask the backend for "my review" while the modal is actually open
-  // and there's a session -- otherwise it would just 401 on every page.
+  // Fetched whenever there's a session (guests would just 401): the bar
+  // needs it up front to decide whether to offer the rating button or,
+  // once they've already rated, the NexGenie chatbot in its place. The
+  // create/update mutations invalidate this, so the swap happens as soon
+  // as a review is submitted.
   const { data: myReviewData, isLoading: loadingMyReview } =
     useGetMyPlatformReviewQuery(undefined, {
-      skip: !ratingModalOpen || !isSignedIn,
+      skip: !isSignedIn,
     });
 
   const existingReview = myReviewData?.review || null;
+  const hasRated = Boolean(isSignedIn && existingReview);
+
+  // The chatbot owns its own open state; click its launcher the same way
+  // the Header's NexGenie button does.
+  const openChatbot = () => {
+    const chatBtn = document.querySelector(".chat-button") as HTMLElement | null;
+    chatBtn?.click();
+  };
 
   const [createReview, { isLoading: creating }] = useCreatePlatformReviewMutation();
   const [updateReview, { isLoading: updating }] = useUpdateMyPlatformReviewMutation();
@@ -195,18 +206,34 @@ const FloatingSidebar = () => {
             <FiMail className="w-[18px] h-[18px] text-white" />
           </a>
 
-          {/* 3. Rating Image Button */}
-          <button
-            onClick={openModal}
-            className="group relative w-8.5 h-8.5 flex items-center justify-center cursor-pointer"
-            title="Give Us Rating"
-          >
-            <img
-              src="/assets/Rating.jpg"
-              alt="Rating"
-              className="w-5 h-5 rounded-full object-cover shrink-0 block"
-            />
-          </button>
+          {/* 3. Rating -- or, once this user has already rated, the
+              NexGenie chatbot takes its slot. */}
+          {hasRated ? (
+            <button
+              onClick={openChatbot}
+              className="group relative w-8.5 h-8.5 flex items-center justify-center cursor-pointer"
+              title="Ask NexGenie"
+              aria-label="Open NexGenie chatbot"
+            >
+              <img
+                src="/assets/nexgenie.png"
+                alt="NexGenie"
+                className="w-7 h-7 object-contain shrink-0 block"
+              />
+            </button>
+          ) : (
+            <button
+              onClick={openModal}
+              className="group relative w-8.5 h-8.5 flex items-center justify-center cursor-pointer"
+              title="Give Us Rating"
+            >
+              <img
+                src="/assets/Rating.jpg"
+                alt="Rating"
+                className="w-5 h-5 rounded-full object-cover shrink-0 block"
+              />
+            </button>
+          )}
         </div>
       </div>
 
