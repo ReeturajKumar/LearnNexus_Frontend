@@ -203,24 +203,29 @@ const formatPrice = (price: string) => {
 
 // The bot only knows names, so the link comes from the portal's own list.
 const courseItem = (course: Course, href?: string) => `
-  <${href ? `a href="${escapeHtml(href)}"` : "div"} class="course-item">
+  <${href ? `a href="${escapeHtml(href)}"` : "div"} class="course-item group block mt-3.5 pt-3.5 border-t border-black/10">
     ${
       course.thumbnail
-        ? `<img class="course-thumb" src="${escapeHtml(
+        ? `<img class="block max-w-full h-auto rounded-lg mb-2" src="${escapeHtml(
             course.thumbnail
           )}" alt="${escapeHtml(course.name)}" />`
         : ""
     }
-    <strong>${escapeHtml(course.name)}</strong><br/>
+    <strong class="group-hover:underline">${escapeHtml(course.name)}</strong><br/>
     <strong>• Level:</strong> ${escapeHtml(course.level)}<br/>
     <strong>• Price:</strong> ${escapeHtml(formatPrice(course.price))}
   </${href ? "a" : "div"}>`;
+
+const TITLE = 'class="text-[15px] font-bold mb-1.5"';
 
 /** Escapes the line first, so anything the model writes stays text, then
     turns **bold** and `code` into tags. */
 const inline = (line: string) =>
   escapeHtml(line)
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(
+      /`([^`]+)`/g,
+      '<code class="px-[5px] py-px rounded bg-black/[0.08] font-mono text-[0.9em]">$1</code>'
+    )
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
 
 /**
@@ -252,7 +257,7 @@ const toHtml = (text: string) => {
       flush();
     } else if (heading) {
       flush();
-      blocks.push(`<h4 class="msg-title">${inline(heading[1])}</h4>`);
+      blocks.push(`<h4 ${TITLE}>${inline(heading[1])}</h4>`);
     } else if (bullet) {
       if (ordered) flush();
       ordered = false;
@@ -309,6 +314,22 @@ const htmlMessage = (html: string): Message => ({
   sender: "bot",
 });
 
+// The [&_x] variants style the HTML injected into the bubble. min-w-0: a flex
+// item won't shrink below a wide code block, so it would push out of the window.
+const bubbleClass = (sender: Message["sender"]) =>
+  `max-w-[70%] min-w-0 px-[15px] py-2.5 rounded-2xl text-sm leading-[1.4] break-words text-left
+   [&_p+p]:mt-2 [&_p+ul]:mt-2 [&_ul+p]:mt-2 [&_ul]:pl-[18px] [&_ul]:list-disc
+   [&_ol]:pl-5 [&_ol]:list-decimal [&_li]:my-[3px] ${
+     sender === "user"
+       ? // sage-dark: white on plain sage is only 3:1, failing AA.
+         "bg-sage-dark text-white rounded-tr-none"
+       : "bg-gray-200 text-charcoal rounded-tl-none"
+   }`;
+
+// The robot's arms reach the image edges, so only the user avatar is round.
+const avatarClass = (sender: Message["sender"]) =>
+  `w-[30px] h-[30px] shrink-0 mx-2 object-contain ${sender === "user" ? "rounded-full" : ""}`;
+
 const CodeBlock: FC<{ lang: string; source: string }> = ({ lang, source }) => {
   const [copied, setCopied] = useState(false);
 
@@ -319,22 +340,29 @@ const CodeBlock: FC<{ lang: string; source: string }> = ({ lang, source }) => {
     });
 
   return (
-    <div className="code-block-wrapper">
-      <div className="code-header">
-        <span className="language-label">{lang}</span>
-        <button className="copy-btn" onClick={copy}>
+    // The wrapper clips to its rounded corners and the scroll sits on the
+    // <pre>, so a long line slides under a header that stays put.
+    <div className="max-w-full my-2.5 rounded-lg overflow-hidden bg-gray-50">
+      <div className="flex justify-between items-center gap-3 px-3 py-1.5 bg-gray-100 text-slate text-xs">
+        <span className="tracking-[0.04em]">{lang}</span>
+        <button
+          onClick={copy}
+          className="font-bold whitespace-nowrap opacity-75 hover:opacity-100"
+        >
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
       <SyntaxHighlighter
         language={lang}
         style={docco}
+        // docco sets these inline, so only customStyle can override them.
         customStyle={{
           backgroundColor: "transparent",
           padding: "0.75rem",
           borderRadius: "0.5rem",
           margin: 0,
         }}
+        className="text-[13px] leading-normal whitespace-pre [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent]"
         wrapLongLines={false}
       >
         {source}
@@ -457,7 +485,7 @@ const Chatbot: FC = () => {
           .replace(/(Tools & Resources:)/g, "**$1**");
         setMessages((prev) => [
           ...prev,
-          htmlMessage(`<h4 class="msg-title">${title}</h4>${toHtml(roadmap)}`),
+          htmlMessage(`<h4 ${TITLE}>${title}</h4>${toHtml(roadmap)}`),
         ]);
       } else if (route === "code") {
         const response = await axios.post(
@@ -537,47 +565,56 @@ const Chatbot: FC = () => {
   };
 
   return (
-    <div className="chatbot">
+    <div
+      className={`fixed bottom-5 right-5 z-[1000] font-sans ${
+        // Below 768px the Header's bottom nav sits at 99999; go over it while open.
+        isOpen ? "max-[767.98px]:z-[100000]" : ""
+      }`}
+    >
+      {/* FloatingSidebar clicks this by its class name. */}
       <div
-        className="chat-button"
+        className={`chat-button flex items-center justify-center w-[60px] h-[60px] max-[768px]:w-[50px] max-[768px]:h-[50px] max-[480px]:w-[45px] max-[480px]:h-[45px] rounded-full cursor-pointer transition-opacity duration-300 ${
+          isOpen ? "invisible opacity-0" : ""
+        }`}
         onClick={toggleChat}
-        style={{
-          visibility: isOpen ? "hidden" : "visible",
-          opacity: isOpen ? 0 : 1,
-          transition: "opacity 0.3s ease",
-        }}
       >
         <img
           src="/assets/nexgenie.png"
           alt="Chatbot icon"
-          width={50}
-          height={50}
+          className="w-[54px] h-[54px] max-[768px]:w-[45px] max-[768px]:h-[45px] max-[480px]:w-10 max-[480px]:h-10"
         />
       </div>
 
       {isOpen && (
-        <div className="chat-window" ref={windowRef}>
-          <div className="chat-header">
-            <img src="/assets/nexgenie.png" alt="icon" width={30} height={30} />
-            <span className="chat-title">
+        <div
+          ref={windowRef}
+          className="fixed bottom-[30px] max-[767.98px]:bottom-2.5 right-[30px] w-80 max-[768px]:w-[min(90%,380px)] max-[480px]:w-[85%] h-[500px] rounded-2xl shadow-[0_4px_12px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.08)] flex flex-col overflow-hidden z-[1001] bg-white text-black"
+        >
+          <div className="flex items-center p-3 bg-sage text-white">
+            <img src="/assets/nexgenie.png" alt="icon" className="w-10 h-10 mr-2.5" />
+            <span className="flex flex-col flex-grow text-left text-base font-bold leading-[1.2]">
               NexGenie
-              <small className="chat-subtitle">LearnNexus AI Assistant</small>
+              <small className="text-[11px] font-normal opacity-85">LearnNexus AI Assistant</small>
             </span>
           </div>
 
-          <div className="messages" onClick={onMessagesClick}>
+          {/* overflow-x-hidden: overflow-y alone makes x auto, so one wide code
+              block would scroll the whole conversation sideways. */}
+          <div
+            onClick={onMessagesClick}
+            className="flex-grow p-3 overflow-y-auto overflow-x-hidden bg-white [scrollbar-width:thin] [scrollbar-color:#e5e7eb_transparent]"
+          >
             {messages.map((msg, index) => (
-              <div key={index} className={`message ${msg.sender}`}>
+              <div
+                key={index}
+                className={`flex items-start mb-2.5 ${
+                  msg.sender === "user" ? "justify-end" : "justify-start"
+                }`}
+              >
                 {msg.sender === "bot" && (
-                  <img
-                    className="avatar bot-avatar"
-                    src="/assets/nexgenie.png"
-                    alt="Bot Avatar"
-                    width={30}
-                    height={30}
-                  />
+                  <img src="/assets/nexgenie.png" alt="Bot Avatar" className={avatarClass("bot")} />
                 )}
-                <div className={`chat-bubble ${msg.sender}`}>
+                <div className={bubbleClass(msg.sender)}>
                   {msg.parts.map((part, i) =>
                     part.kind === "code" ? (
                       <CodeBlock key={i} lang={part.lang} source={part.source} />
@@ -592,32 +629,20 @@ const Chatbot: FC = () => {
                   )}
                 </div>
                 {msg.sender === "user" && (
-                  <img
-                    className="avatar user-avatar"
-                    src="/assets/user_avatar.png"
-                    alt="User Avatar"
-                    width={30}
-                    height={30}
-                  />
+                  <img src="/assets/user_avatar.png" alt="User Avatar" className={avatarClass("user")} />
                 )}
               </div>
             ))}
             {loading && (
-              <div className="message bot">
-                <img
-                  className="avatar bot-avatar"
-                  src="/assets/nexgenie.png"
-                  alt="Bot Avatar"
-                  width={30}
-                  height={30}
-                />
-                <div className="chat-bubble bot">typing...</div>
+              <div className="flex items-start mb-2.5 justify-start">
+                <img src="/assets/nexgenie.png" alt="Bot Avatar" className={avatarClass("bot")} />
+                <div className={bubbleClass("bot")}>typing...</div>
               </div>
             )}
             <div ref={messagesEndRef} />
           </div>
 
-          <div className="input-area">
+          <div className="flex items-center p-2.5 border-t border-gray-200 bg-white">
             <input
               id="chat-input"
               type="text"
@@ -625,8 +650,14 @@ const Chatbot: FC = () => {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && sendMessage()}
               placeholder="Type a message..."
+              className="flex-grow p-2.5 text-sm max-[768px]:text-xs border border-sage focus:border-sage-dark rounded-full outline-none bg-white text-black"
             />
-            <button onClick={sendMessage}>Send</button>
+            <button
+              onClick={sendMessage}
+              className="bg-sage hover:bg-sage-hover text-white rounded-full px-[15px] py-2.5 max-[768px]:px-3 max-[768px]:py-2 max-[768px]:text-xs ml-2 transition-colors duration-300"
+            >
+              Send
+            </button>
           </div>
         </div>
       )}
