@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect, FC } from "react";
 import axios from "axios";
-import "./Chatbot.css";
 import { FaTimes } from "react-icons/fa";
 import DOMPurify from "dompurify";
 import { useRouter } from "next/navigation";
@@ -35,7 +34,7 @@ import xml from "react-syntax-highlighter/dist/esm/languages/hljs/xml";
 import yaml from "react-syntax-highlighter/dist/esm/languages/hljs/yaml";
 
 // Set NEXT_PUBLIC_NEXGENIE_BACKEND in .env.local to point at a backend running locally.
-const API = process.env.NEXT_PUBLIC_NEXGENIE_BACKEND || "http://127.0.0.1:8000";
+const API = process.env.NEXT_PUBLIC_NEXGENIE_BACKEND;
 
 // The default entry bundles ~190 languages. Registering only what a learner on
 // this portal is likely to ask for keeps the download far smaller. plaintext is
@@ -564,9 +563,6 @@ const Chatbot: FC = () => {
               NexGenie
               <small className="chat-subtitle">LearnNexus AI Assistant</small>
             </span>
-            <button className="close-button" onClick={toggleChat}>
-              <FaTimes />
-            </button>
           </div>
 
           <div className="messages" onClick={onMessagesClick}>
