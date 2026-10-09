@@ -207,15 +207,15 @@ const Header: FC<Props> = ({ activeItem }) => {
                   const chatBtn = document.querySelector(".chat-button") as HTMLElement;
                   if (chatBtn) chatBtn.click();
                 }}
-                className="p-1 rounded-full hover:bg-gray-100 transition duration-200 flex items-center justify-center"
+                className="cursor-pointer rounded-full w-[30px] h-[30px] flex items-center justify-center overflow-hidden transition duration-200 hover:opacity-85 active:scale-95 shrink-0 ring-1 ring-gray-300"
                 aria-label="Open Chatbot"
               >
                 <Image
                   src="/assets/nexgenie.png"
                   alt="Chatbot"
-                  width={26}
-                  height={26}
-                  className="w-6 h-6 object-contain"
+                  width={30}
+                  height={30}
+                  className="w-[30px] h-[30px] rounded-full object-cover scale-110"
                 />
               </button>
             </div>
