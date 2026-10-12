@@ -571,17 +571,17 @@ const Chatbot: FC = () => {
         isOpen ? "max-[767.98px]:z-[100000]" : ""
       }`}
     >
-      {/* FloatingSidebar clicks this by its class name. */}
+      {/* Floating launcher icon - hidden on small screens (<768px) */}
       <div
-        className={`chat-button flex items-center justify-center w-[60px] h-[60px] max-[768px]:w-[50px] max-[768px]:h-[50px] max-[480px]:w-[45px] max-[480px]:h-[45px] rounded-full cursor-pointer transition-opacity duration-300 ${
-          isOpen ? "invisible opacity-0" : ""
+        className={`chat-button hidden min-[768px]:flex items-center justify-center w-[60px] h-[60px] rounded-full cursor-pointer transition-opacity duration-300 ${
+          isOpen ? "invisible opacity-0 pointer-events-none" : ""
         }`}
         onClick={toggleChat}
       >
         <img
           src="/assets/nexgenie.png"
           alt="Chatbot icon"
-          className="w-[54px] h-[54px] max-[768px]:w-[45px] max-[768px]:h-[45px] max-[480px]:w-10 max-[480px]:h-10"
+          className="w-[54px] h-[54px]"
         />
       </div>
 
